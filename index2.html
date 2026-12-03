@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="AI Engineering Academy - a single-file learning dashboard." />
+<title>AI Engineering Academy</title>
+<style>
+/* =========================================================
+   1. CSS VARIABLES & GLOBAL STYLES
+   ========================================================= */
+:root {
+  --primary: #4f46e5; --primary-soft: #eef2ff;
+  --accent: #9333ea; --accent-soft: #f5f3ff;
+  --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc;
+  --text: #1e293b; --text-muted: #64748b; --border: #e2e8f0;
+  --success: #059669; --success-soft: #ecfdf5;
+  --warning: #d97706; --warning-soft: #fffbeb;
+  --danger: #dc2626; --danger-soft: #fef2f2;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+  --shadow: 0 6px 20px rgba(15, 23, 42, .08);
+  --radius: 16px;
+  --sidebar-w: 264px; --sidebar-w-collapsed: 76px; --header-h: 68px;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --primary: #6366f1; --primary-soft: rgba(99, 102, 241, .16);
+  --accent: #a855f7; --accent-soft: rgba(168, 85, 247, .16);
+  --bg: #0b1120; --surface: #111827; --surface-2: #0f172a;
+  --text: #e2e8f0; --text-muted: #94a3b8; --border: #1f2a3d;
+  --success: #34d399; --success-soft: rgba(52, 211, 153, .14);
+  --warning: #fbbf24; --warning-soft: rgba(251, 191, 36, .14);
+  --danger: #f87171; --danger-soft: rgba(248, 113, 113, .14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow: 0 8px 24px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 20px; font-weight: 700; }
+h2 { font-size: 22px; font-weight: 750; letter-spacing: -.01em; }
+h3 { font-size: 16px; font-weight: 650; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+input, select, textarea {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 12px; outline: none; width: 100%;
+  transition: border-color .2s, box-shadow .2s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+textarea { resize: vertical; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.i { width: 18px; height: 18px; flex-shrink: 0; }
+.ico { display: inline-flex; align-items: center; justify-content: center; }
+.muted { color: var(--text-muted); }
+.small { font-size: 13px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.link-btn { color: var(--primary); font-size: 14px; font-weight: 600; }
+.link-btn:hover { text-decoration: underline; }
+
+/* =========================================================
+   2. SIDEBAR STYLES
+   ========================================================= */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+  background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; z-index: 50;
+  transition: width .25s var(--ease), transform .25s var(--ease);
+}
+.brand {
+  height: var(--header-h); display: flex; align-items: center; gap: 12px;
+  padding: 0 20px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.brand-mark {
+  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff;
+  font-weight: 800; font-size: 14px; box-shadow: 0 6px 16px rgba(79, 70, 229, .3);
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; white-space: nowrap; }
+.brand-text strong { font-size: 15px; }
+.brand-text span { font-size: 12px; color: var(--text-muted); }
+.nav { flex: 1; overflow-y: auto; padding: 16px 12px 24px; }
+.nav-section { margin-bottom: 18px; }
+.nav-group-title {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--text-muted); padding: 0 12px 6px; white-space: nowrap;
+}
+.nav-link {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 9px 12px; border-radius: 10px; color: var(--text-muted); font-weight: 500;
+  font-size: 14px; white-space: nowrap; text-align: left;
+  transition: background .2s, color .2s;
+}
+.nav-link:hover { background: var(--surface-2); color: var(--text); }
+.nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.nav-link.active::before {
+  content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--primary);
+}
+.nav-link .chev { margin-left: auto; display: flex; transition: transform .2s; }
+.nav-link .chev .i { width: 16px; height: 16px; }
+.nav-group.open > .nav-link .chev { transform: rotate(180deg); }
+.submenu { display: none; margin: 2px 0 6px 18px; padding-left: 14px; border-left: 1px solid var(--border); }
+.nav-group.open > .submenu { display: block; }
+.nav-link.sub { padding: 7px 12px; font-size: 13.5px; }
+
+/* Collapsed (icon rail) with tooltips */
+body.sb-collapsed .sidebar { width: var(--sidebar-w-collapsed); }
+body.sb-collapsed .brand { padding: 0 19px; }
+body.sb-collapsed .brand-text,
+body.sb-collapsed .nav-label,
+body.sb-collapsed .nav-group-title,
+body.sb-collapsed .chev { display: none; }
+body.sb-collapsed .nav { overflow: visible; }
+body.sb-collapsed .nav-link { justify-content: center; padding: 10px; }
+body.sb-collapsed .submenu { display: none !important; }
+body.sb-collapsed .nav-link[data-tip]:hover::after {
+  content: attr(data-tip); position: absolute; left: calc(100% + 14px); top: 50%;
+  transform: translateY(-50%); background: var(--text); color: var(--surface);
+  padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  white-space: nowrap; box-shadow: var(--shadow); pointer-events: none; z-index: 100;
+}
+
+/* =========================================================
+   3. HEADER STYLES
+   ========================================================= */
+.main {
+  margin-left: var(--sidebar-w); min-height: 100vh; min-width: 0;
+  display: flex; flex-direction: column; transition: margin-left .25s var(--ease);
+}
+body.sb-collapsed .main { margin-left: var(--sidebar-w-collapsed); }
+.topbar {
+  position: sticky; top: 0; z-index: 40; height: var(--header-h);
+  display: flex; align-items: center; gap: 16px; padding: 0 28px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.crumb-wrap { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.breadcrumb {
+  display: flex; align-items: center; gap: 6px; font-size: 12.5px;
+  color: var(--text-muted); white-space: nowrap; overflow: hidden;
+}
+.breadcrumb a:hover { color: var(--primary); }
+.breadcrumb .i { width: 13px; height: 13px; }
+.page-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.icon-btn {
+  position: relative; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+  color: var(--text-muted); transition: background .2s, color .2s; flex-shrink: 0;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+.badge {
+  position: absolute; top: 5px; right: 5px; min-width: 17px; height: 17px; padding: 0 5px;
+  border-radius: 99px; background: var(--danger); color: #fff; font-size: 10.5px; font-weight: 700;
+  display: grid; place-items: center; border: 2px solid var(--surface);
+}
+.badge[hidden] { display: none; }
+.avatar-btn { border-radius: 50%; flex-shrink: 0; }
+.avatar {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff;
+  font-weight: 700; font-size: 13px; box-shadow: 0 4px 12px rgba(79, 70, 229, .3);
+}
+.avatar.sm { width: 36px; height: 36px; }
+.dd-wrap { position: relative; }
+.dropdown {
+  display: none; position: absolute; top: calc(100% + 10px); right: 0; width: 340px;
+  max-width: calc(100vw - 32px); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; box-shadow: var(--shadow); padding: 8px; z-index: 70;
+  animation: pop .18s var(--ease);
+}
+.dropdown.open { display: block; }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.dd-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 8px 10px 10px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
+}
+.dd-item {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 10px;
+  border-radius: 10px; text-align: left; font-size: 14px; transition: background .15s;
+}
+a.dd-item:hover, button.dd-item:hover { background: var(--surface-2); }
+.dd-item p { margin: 0 0 2px; }
+.dd-item .ico .i { width: 16px; height: 16px; color: var(--text-muted); }
+.dd-tag {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--primary); background: var(--primary-soft); padding: 2px 7px; border-radius: 6px;
+  flex-shrink: 0; margin-top: 2px;
+}
+.dd-empty { padding: 14px; color: var(--text-muted); font-size: 14px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-top: 7px; flex-shrink: 0; }
+.dot.read { background: transparent; }
+.search-wrap { width: min(380px, 40vw); }
+.search-box {
+  display: flex; align-items: center; gap: 10px; height: 42px; width: 100%; padding: 0 12px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.search-box input { border: 0; background: transparent; padding: 0; box-shadow: none !important; height: 100%; }
+.search-box .ico .i { color: var(--text-muted); width: 16px; height: 16px; }
+.search-dd { left: 0; right: 0; width: auto; }
+
+/* =========================================================
+   4. CONTENT, CARDS, BUTTONS, UTILITIES
+   ========================================================= */
+.content { padding: 28px 32px 56px; width: 100%; max-width: 1320px; margin: 0 auto; animation: fade .35s var(--ease); }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px; box-shadow: var(--shadow-sm);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s;
+}
+.lift:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.grid { display: grid; gap: 20px; }
+.g-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g-cards { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.g-paths { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.g-2col { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); margin-top: 28px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.page-head p { margin-top: 4px; }
+.section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 36px 0 14px; }
+.section-head p { margin-top: 2px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px;
+  font-size: 12px; font-weight: 600; background: var(--primary-soft); color: var(--primary); white-space: nowrap;
+}
+.pill.muted { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+.pill.success { background: var(--success-soft); color: var(--success); }
+.pill.warning { background: var(--warning-soft); color: var(--warning); }
+.pill.danger { background: var(--danger-soft); color: var(--danger); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px;
+  border-radius: 11px; font-weight: 600; font-size: 14px; border: 1px solid transparent;
+  transition: transform .15s, box-shadow .2s, background .2s, border-color .2s; white-space: nowrap;
+}
+.btn .i { width: 16px; height: 16px; }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; box-shadow: 0 6px 16px rgba(79, 70, 229, .25); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(79, 70, 229, .3); }
+.btn-ghost { background: var(--surface); border-color: var(--border); color: var(--text); }
+.btn-ghost:hover { background: var(--surface-2); border-color: var(--text-muted); }
+.btn-danger { background: var(--danger-soft); color: var(--danger); }
+.btn-sm { padding: 7px 13px; font-size: 13px; border-radius: 9px; }
+.progress { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.progress span {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width .5s var(--ease);
+}
+.progress.lg { height: 10px; }
+.progress-row { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; }
+.progress-row .progress { flex: 1; }
+.progress-row strong { font-size: 13px; min-width: 38px; text-align: right; }
+.check {
+  width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--border); display: grid;
+  place-items: center; flex-shrink: 0; background: var(--surface); color: #fff; transition: all .2s;
+}
+.check:hover { border-color: var(--primary); }
+.check.on { background: linear-gradient(135deg, var(--primary), var(--accent)); border-color: transparent; }
+.check .i { width: 13px; height: 13px; stroke-width: 3; }
+.seg {
+  display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 12px;
+}
+.seg-btn {
+  display: inline-block; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+  color: var(--text-muted); transition: all .2s;
+}
+.seg-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+.field > span { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; }
+.empty {
+  padding: 40px 24px; text-align: center; color: var(--text-muted); background: var(--surface);
+  border: 1px dashed var(--border); border-radius: var(--radius);
+}
+.empty h3 { color: var(--text); margin-bottom: 6px; }
+.empty .btn { margin-top: 14px; }
+.ph-tail { margin-top: 0; }
+.toolbar { margin-bottom: 22px; max-width: 460px; }
+
+/* =========================================================
+   5. DASHBOARD STYLES
+   ========================================================= */
+.hero {
+  display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #a855f7 100%);
+  color: #fff; border: 0; position: relative; overflow: hidden; padding: 28px 30px; margin-bottom: 20px;
+}
+.hero::after {
+  content: ""; position: absolute; right: -60px; top: -90px; width: 280px; height: 280px;
+  border-radius: 50%; background: rgba(255, 255, 255, .08);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero .eyebrow { color: rgba(255, 255, 255, .75); }
+.hero-title { font-size: 26px; font-weight: 750; margin: 6px 0; letter-spacing: -.02em; }
+.hero-msg { color: rgba(255, 255, 255, .88); max-width: 560px; }
+.streak-badge {
+  display: flex; align-items: center; gap: 14px; background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .22); padding: 14px 18px; border-radius: 14px;
+}
+.streak-badge .flame { width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .18); display: grid; place-items: center; }
+.streak-badge .flame .i { width: 24px; height: 24px; color: #fde68a; }
+.streak-badge strong { display: block; font-size: 20px; line-height: 1.2; }
+.streak-badge span { font-size: 13px; opacity: .85; }
+.stat { display: flex; align-items: center; gap: 16px; }
+.stat > div:last-child { min-width: 0; }
+.stat > div span { display: block; }
+.stat-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
+.stat-icon .i { width: 22px; height: 22px; }
+.stat-value { display: block; font-size: 24px; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; }
+.tone-primary { background: var(--primary-soft); color: var(--primary); }
+.tone-success { background: var(--success-soft); color: var(--success); }
+.tone-accent { background: var(--accent-soft); color: var(--accent); }
+.tone-warning { background: var(--warning-soft); color: var(--warning); }
+.course-card { display: flex; flex-direction: column; gap: 6px; }
+.course-card h3 { margin-top: 4px; }
+.course-card h3 a:hover { color: var(--primary); }
+.course-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.course-card .btn { align-self: flex-start; margin-top: auto; }
+.course-icon {
+  width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #fff;
+  flex-shrink: 0; box-shadow: 0 6px 14px rgba(15, 23, 42, .15);
+}
+.course-icon .i { width: 20px; height: 20px; }
+.course-icon.big { width: 60px; height: 60px; border-radius: 16px; }
+.course-icon.big .i { width: 28px; height: 28px; }
+.grad-1 { background: linear-gradient(135deg, #6366f1, #a855f7); }
+.grad-2 { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+.grad-3 { background: linear-gradient(135deg, #f472b6, #f97316); }
+.grad-4 { background: linear-gradient(135deg, #10b981, #0d9488); }
+.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.meta-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--text-muted); flex-wrap: wrap; }
+.course-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); margin-top: 4px; gap: 8px; }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--text-muted); flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.roadmap { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.roadmap-node {
+  display: flex; align-items: center; gap: 12px; text-align: left; min-width: 0; padding: 14px;
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.roadmap-node:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); border-color: var(--primary); }
+.node-num {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+  font-weight: 700; font-size: 13px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted);
+}
+.node-num .i { width: 15px; height: 15px; stroke-width: 3; }
+.node-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.node-name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.roadmap-node.status-progress .node-num { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.roadmap-node.status-done .node-num { background: var(--success); border-color: var(--success); color: #fff; }
+.task-list, .activity, .lesson-list, .path-steps, .outline { list-style: none; margin: 0; padding: 0; }
+.task { display: flex; align-items: flex-start; gap: 14px; padding: 14px 4px; border-bottom: 1px dashed var(--border); }
+.task:last-child { border-bottom: 0; }
+.task-body { flex: 1; min-width: 0; }
+.task-body strong { font-weight: 600; display: block; }
+.task-body span { display: block; }
+.task.is-done .task-body strong { text-decoration: line-through; color: var(--text-muted); }
+.activity li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.activity li:last-child { border-bottom: 0; }
+.activity p { font-size: 14px; margin-bottom: 2px; }
+.act-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+.act-icon .i { width: 16px; height: 16px; }
+.act-lesson { background: var(--success-soft); color: var(--success); }
+.act-course { background: var(--primary-soft); color: var(--primary); }
+.act-exercise { background: var(--accent-soft); color: var(--accent); }
+.rev-list { display: flex; flex-direction: column; padding: 8px 22px; }
+.rev-row {
+  display: grid; grid-template-columns: minmax(170px, 1.4fr) minmax(0, 1fr) minmax(0, 1.3fr) 120px auto;
+  gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.rev-row:last-child { border-bottom: 0; }
+.rev-topic strong { display: block; }
+.rev-topic span { display: block; }
+.rev-date { font-size: 14px; }
+.rev-date .pill { margin-left: 6px; vertical-align: middle; }
+.select-sm { width: auto; padding: 7px 10px; border-radius: 9px; }
+.rev-actions { display: flex; gap: 6px; align-items: center; }
+.add-rev { margin-bottom: 22px; }
+.add-row { display: grid; grid-template-columns: minmax(0, 1fr) 130px auto; gap: 10px; margin-top: 12px; }
+.add-row .btn { align-self: stretch; }
+@media (max-width: 1000px) {
+  .rev-row { grid-template-columns: 1fr 1fr; }
+  .rev-actions { grid-column: 1 / -1; }
+}
+/* =========================================================
+   6. CONTENT VIEW STYLES
+   ========================================================= */
+.course-hero { display: flex; flex-direction: column; gap: 22px; }
+.course-hero-main { display: flex; gap: 18px; align-items: flex-start; }
+.course-hero-foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.progress-block { flex: 1; min-width: 240px; }
+.structure { border-top: 1px dashed var(--border); padding-top: 16px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chip { padding: 5px 11px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; font-weight: 500; }
+.module-stack { display: flex; flex-direction: column; gap: 18px; margin-top: 22px; }
+.module { padding: 0; overflow: hidden; }
+.module-head { display: flex; gap: 14px; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.module-head p { margin-top: 2px; }
+.module-num {
+  width: 34px; height: 34px; border-radius: 10px; background: var(--primary-soft); color: var(--primary);
+  display: grid; place-items: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.lesson-row { display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-bottom: 1px solid var(--border); transition: background .15s; }
+.lesson-row:last-child { border-bottom: 0; }
+.lesson-row:hover { background: var(--surface-2); }
+.lesson-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lesson-title { font-weight: 500; }
+.lesson-title:hover { color: var(--primary); }
+.lesson-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.lesson-head { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
+.lesson-head h2 { margin-top: 4px; }
+.lesson-stack { display: flex; flex-direction: column; gap: 16px; }
+.lesson-section { padding: 20px 22px; }
+.ls-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.ls-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex-shrink: 0; }
+.ls-icon .i { width: 17px; height: 17px; }
+.lesson-section > p { margin-bottom: 12px; }
+.code {
+  margin: 0; background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 16px 18px;
+  overflow-x: auto; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px; line-height: 1.6;
+}
+.code code { font-family: inherit; }
+.lesson-side { padding: 18px; position: sticky; top: calc(var(--header-h) + 20px); }
+.outline { display: flex; flex-direction: column; gap: 4px; }
+.outline a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; font-size: 14px; }
+.outline a:hover { background: var(--surface-2); }
+.outline a.current { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.outline .check { width: 18px; height: 18px; border-radius: 6px; }
+.outline .check .i { width: 10px; height: 10px; }
+.lesson-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.quiz-q { font-weight: 600; margin-bottom: 12px; }
+.quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.quiz-opt {
+  display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface-2); font-size: 14px; transition: all .2s;
+}
+.quiz-opt:not(:disabled):hover { border-color: var(--primary); background: var(--primary-soft); }
+.quiz-opt:disabled { cursor: default; }
+.quiz-opt.correct { border-color: var(--success); background: var(--success-soft); }
+.quiz-opt.wrong { border-color: var(--danger); background: var(--danger-soft); }
+.opt-letter {
+  width: 26px; height: 26px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.quiz-feedback { margin-top: 14px; padding: 12px 14px; border-radius: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.quiz-feedback.ok { background: var(--success-soft); color: var(--success); }
+.quiz-feedback.bad { background: var(--danger-soft); color: var(--danger); }
+.quiz-feedback .btn { margin-left: auto; }
+.assess-list { display: flex; flex-direction: column; gap: 18px; }
+.assess-course { margin-top: 30px; }
+.assess-card { display: flex; flex-direction: column; gap: 10px; }
+.focus-card { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.focus-main { display: flex; gap: 18px; align-items: center; }
+.focus-main p { margin-top: 4px; }
+.tabs { margin-bottom: 4px; }
+.exercise-card { display: flex; flex-direction: column; gap: 12px; }
+.exercise-card p { font-size: 14.5px; }
+.exercise-card.solved { border-color: rgba(16, 185, 129, .45); }
+.bonus { font-size: 13.5px; color: var(--text-muted); background: var(--surface-2); border: 1px dashed var(--border); border-radius: 10px; padding: 10px 12px; }
+.bonus strong { color: var(--text); }
+.path-card { display: flex; flex-direction: column; gap: 14px; }
+.path-head { display: flex; gap: 14px; align-items: flex-start; }
+.path-head p { margin-top: 3px; }
+.path-steps li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.path-steps li:last-child { border-bottom: 0; }
+.path-steps a { flex: 1; font-weight: 500; }
+.path-steps a:hover { color: var(--primary); }
+.path-card .btn { align-self: flex-start; margin-top: auto; }
+.step-n {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0;
+}
+.step-n .i { width: 13px; height: 13px; stroke-width: 3; }
+.path-steps li.done .step-n { background: var(--success); border-color: var(--success); color: #fff; }
+.project-card { display: flex; flex-direction: column; gap: 12px; }
+.project-card p { font-size: 14px; }
+.project-card.done { border-color: rgba(16, 185, 129, .45); }
+.project-card .btn { align-self: flex-start; margin-top: auto; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 12px; padding: 3px 9px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+.note-editor { margin-bottom: 22px; display: flex; flex-direction: column; gap: 14px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.note-card { display: flex; flex-direction: column; gap: 10px; }
+.note-body {
+  white-space: pre-wrap; color: var(--text-muted); font-size: 14px; flex: 1;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.note-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
+.note-actions { display: flex; gap: 4px; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+.settings-grid .card { display: flex; flex-direction: column; gap: 12px; }
+.settings-grid .card > p { font-size: 14px; }
+.setting-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.setting-row:last-child { border-bottom: 0; }
+.setting-row p { font-size: 13px; }
+.switch { width: 44px; height: 26px; border-radius: 99px; background: var(--border); position: relative; flex-shrink: 0; transition: background .2s; }
+.switch span {
+  position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: transform .2s var(--ease);
+}
+.switch.on { background: linear-gradient(135deg, var(--primary), var(--accent)); }
+.switch.on span { transform: translateX(18px); }
+.btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.danger-zone h3 { color: var(--danger); }
+.overlay { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, .45); z-index: 45; }
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--text); color: var(--surface);
+  padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow);
+  opacity: 0; pointer-events: none; transition: all .3s var(--ease); z-index: 200; max-width: calc(100vw - 32px);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* =========================================================
+   7. RESPONSIVE STYLES
+   ========================================================= */
+@media (max-width: 1100px) {
+  .g-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lesson-layout { grid-template-columns: 1fr; }
+  .lesson-side { position: static; }
+  .g-2col { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  :root { --header-h: 60px; }
+  .sidebar { transform: translateX(-100%); width: var(--sidebar-w) !important; box-shadow: var(--shadow); }
+  body.mobile-open .sidebar { transform: none; }
+  body.mobile-open .overlay { display: block; }
+  .main { margin-left: 0 !important; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .breadcrumb { display: none; }
+  .page-title { font-size: 15px; }
+  .search-wrap { width: auto; flex: 1; min-width: 0; }
+  .search-box { padding: 0 10px; }
+  .topbar-right { gap: 4px; }
+  .content { padding: 20px 14px 40px; }
+  .g-stats, .g-3 { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .stat-value { font-size: 20px; }
+  .g-2col, .form-grid { grid-template-columns: 1fr; }
+  .hero { padding: 22px; }
+  .hero-title { font-size: 21px; }
+  .lesson-row { padding: 12px 16px; }
+  .module-head { padding: 16px; }
+  .add-row { grid-template-columns: 1fr; }
+  .dropdown { width: 300px; }
+}
+@media (max-width: 420px) {
+  .g-stats, .g-3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Left sidebar navigation (menus rendered from NAV in JS) -->
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="brand">
+      <span class="brand-mark">AE</span>
+      <div class="brand-text"><strong>AI Engineering</strong><span>Academy</span></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Main navigation"></nav>
+  </aside>
+  <div class="overlay" data-action="close-sidebar"></div>
+
+  <div class="main">
+    <!-- Top navigation bar -->
+    <header class="topbar">
+      <button class="icon-btn" data-action="toggle-sidebar" data-icon="menu" aria-label="Toggle sidebar" title="Toggle sidebar"></button>
+      <div class="crumb-wrap">
+        <nav class="breadcrumb" id="breadcrumb" aria-label="Breadcrumb"></nav>
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="dd-wrap search-wrap" id="search-wrap">
+          <label class="search-box">
+            <span class="ico" data-icon="search"></span>
+            <input id="global-search" type="search" placeholder="Search courses and lessons" autocomplete="off" aria-label="Global search">
+          </label>
+          <div class="dropdown search-dd" id="search-results"></div>
+        </div>
+
+        <div class="dd-wrap">
+          <button class="icon-btn" id="notif-btn" data-action="toggle-notifs" aria-label="Notifications">
+            <span class="ico" data-icon="bell"></span>
+            <span class="badge" id="notif-badge" hidden></span>
+          </button>
+          <div class="dropdown" id="notif-menu">
+            <div class="dd-head"><strong>Notifications</strong><button class="link-btn" data-action="mark-read">Mark all as read</button></div>
+            <div id="notif-list"></div>
+          </div>
+        </div>
+
+        <button class="icon-btn" id="theme-btn" data-action="toggle-theme" aria-label="Toggle light and dark mode" title="Toggle theme"></button>
+
+        <div class="dd-wrap">
+          <button class="avatar-btn" data-action="toggle-user" aria-label="Account menu"><span class="avatar" data-initials></span></button>
+          <div class="dropdown" id="user-menu">
+            <div class="dd-head">
+              <span class="avatar sm" data-initials></span>
+              <div style="min-width:0"><strong id="user-name"></strong><p class="small muted">Learner</p></div>
+            </div>
+            <a class="dd-item" href="#/settings"><span class="ico" data-icon="user"></span><span>Profile</span></a>
+            <a class="dd-item" href="#/settings"><span class="ico" data-icon="settings"></span><span>Settings</span></a>
+            <button class="dd-item" data-action="sign-out"><span class="ico" data-icon="logout"></span><span>Sign out</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main content area: views are rendered here -->
+    <div class="content" id="view"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   JS 1. ICONS & HELPERS
+   ========================================================= */
+const ICONS = {
+  home: '<path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  book: '<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><polygon points="16 8 14 14 8 16 10 10 16 8"/>',
+  monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  server: '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
+  layers: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  terminal: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+  cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+  message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  plug: '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>',
+  clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+  'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.5-.8-2.5-1.5-3.5C8.5 7.5 9 5 12 2c0 2.5 2 4 3 6 1 2 1.5 3.5 1.5 5a6 6 0 0 1-12 0c0-1.2.5-2.3 1-3 0 1.5.5 2.5 2 2.5z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  tool: '<path d="M14.7 6.3a4 4 0 0 0 5.4 5.4l-9.9 9.9a2 2 0 0 1-2.8-2.8z"/><path d="M14 4a5 5 0 0 0-5 6.5L4 15"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'
+};
+const icon = name => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
+const pad = n => String(n).padStart(2, '0');
+const isoDate = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (n, base = new Date()) => { const d = new Date(base); d.setDate(d.getDate() + n); return isoDate(d); };
+const parseISO = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const dayDiff = iso => Math.round((parseISO(iso) - parseISO(isoDate())) / 86400000);
+const fmtDate = iso => parseISO(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const todayLabel = () => new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+function relativeDay(iso) {
+  const d = dayDiff(iso);
+  if (d === 0) return 'today';
+  if (d === -1) return 'yesterday';
+  if (d < -1 && d > -7) return `${-d} days ago`;
+  return fmtDate(iso);
+}
+function relTime(ts) {
+  const min = Math.floor((Date.now() - ts) / 60000);
+  if (min < 1) return 'Just now';
+  if (min < 60) return `${min} min ago`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} h ago`;
+  if (h < 48) return 'Yesterday';
+  return fmtDate(isoDate(new Date(ts)));
+}
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const link = route => '#/' + route.split('/').map(encodeURIComponent).join('/');
+
+/* =========================================================
+   JS 2. CENTRALIZED MOCK DATA
+   ========================================================= */
+const STRUCTURE = ['Concept', 'Explanation', 'Practical Example', 'Code Example', 'Exercise', 'Challenge', 'Quiz'];
+const ROADMAP = ['HTML & CSS', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'Database & SQL', 'Backend Architecture', 'AI Fundamentals', 'LLM Engineering', 'Prompt Engineering', 'AI Agent Development', 'RAG & Embeddings', 'MCP', 'DevOps & Cloud'];
+const ROADMAP_DEFAULT = ['done', 'done', 'progress', 'not', 'not', 'progress', 'not', 'not', 'done', 'progress', 'not', 'not', 'not', 'not', 'not'];
+const TASKS = [
+  { id: 't1', title: 'Review closures and lexical scope', desc: 'Re-read lesson 1 and write two closure examples.', minutes: 25 },
+  { id: 't2', title: 'Finish TypeScript generics exercise', desc: 'Implement a typed Result helper.', minutes: 45 },
+  { id: 't3', title: 'Read about RAG chunking strategies', desc: 'Compare fixed-size and semantic chunking.', minutes: 30 },
+  { id: 't4', title: 'Prototype a tiny tool-calling loop', desc: 'Wire one mock tool into a message loop.', minutes: 40 }
+];
+const DEFAULT_COMPLETED = ['js-1', 'js-2', 'js-3', 'ai-1', 'ai-2', 'ai-3', 'ts-1', 'node-1', 'node-2'];
+const PROJECTS = [
+  { id: 'p1', title: 'Developer Portfolio', desc: 'Responsive personal site with a dark mode toggle and a projects grid.', stack: ['HTML', 'CSS', 'JavaScript'], level: 'Beginner' },
+  { id: 'p2', title: 'Task API with Auth', desc: 'REST API with token auth, input validation and a SQL database.', stack: ['Node.js', 'SQL', 'JWT'], level: 'Intermediate' },
+  { id: 'p3', title: 'Document Q&A with RAG', desc: 'Chunk, embed and retrieve passages to answer questions with sources.', stack: ['Embeddings', 'Vector Search', 'LLM'], level: 'Advanced' },
+  { id: 'p4', title: 'Agentic Research Assistant', desc: 'An agent that plans steps, calls search and file tools, and writes a summary.', stack: ['Tool Calling', 'Planning', 'Evaluation'], level: 'Advanced' }
+];
+const PATHS = [
+  { id: 'frontend', title: 'Frontend Engineer', icon: 'monitor', desc: 'From core JavaScript to production-ready React interfaces.', courses: ['js', 'ts', 'react'] },
+  { id: 'fullstack', title: 'Full Stack Developer', icon: 'layers', desc: 'Connect polished interfaces to well-designed Node.js APIs.', courses: ['js', 'ts', 'react', 'node'] },
+  { id: 'ai', title: 'AI Engineering', icon: 'cpu', desc: 'Build LLM-powered systems with prompts, agents and evaluation.', courses: ['ai', 'llm', 'prompt', 'agents'] }
+];
+const AI_TOPICS = {
+  fundamentals: { label: 'AI Fundamentals', course: 'ai', desc: 'How models work at a high level: tokens, context, and embeddings.' },
+  llm: { label: 'LLM Fundamentals', course: 'llm', desc: 'Transformers, sampling settings and how to evaluate model output.' },
+  prompt: { label: 'Prompt Engineering', course: 'prompt', desc: 'Structure prompts, use examples and request machine-readable output.' },
+  agents: { label: 'AI Agents', course: 'agents', desc: 'The agent loop, tool calling and planning with reflection.' },
+  rag: { label: 'RAG & Embeddings', course: null, desc: 'Retrieve relevant passages with embeddings and ground answers in them. Track this topic on your roadmap.' },
+  mcp: { label: 'MCP', course: null, desc: 'The Model Context Protocol connects models to tools and data sources through a shared interface. Track this topic on your roadmap.' }
+};
+const NAV = [
+  { section: 'Main', items: [
+    { label: 'Dashboard', icon: 'home', route: 'dashboard' },
+    { label: 'My Learning', icon: 'book', key: 'my-learning', children: [
+      { label: 'All Courses', route: 'courses' },
+      { label: 'In Progress', route: 'in-progress' },
+      { label: 'Completed', route: 'completed' }
+    ] },
+    { label: 'Learning Paths', icon: 'compass', route: 'paths' }
+  ] },
+  { section: 'Development', items: [
+    { label: 'Frontend Development', icon: 'monitor', key: 'frontend', children: [
+      { label: 'All Frontend', route: 'track/Frontend' },
+      { label: 'JavaScript', route: 'courses/js' },
+      { label: 'TypeScript', route: 'courses/ts' },
+      { label: 'React', route: 'courses/react' }
+    ] },
+    { label: 'Backend Development', icon: 'server', route: 'track/Backend' },
+    { label: 'Full Stack Development', icon: 'layers', route: 'track/Full Stack' },
+    { label: 'Coding Practice', icon: 'terminal', route: 'practice' }
+  ] },
+  { section: 'AI Engineering', items: [
+    { label: 'AI Fundamentals', icon: 'cpu', route: 'ai/fundamentals' },
+    { label: 'LLM Fundamentals', icon: 'message', route: 'ai/llm' },
+    { label: 'Prompt Engineering', icon: 'edit', route: 'ai/prompt' },
+    { label: 'AI Agents', icon: 'zap', route: 'ai/agents' },
+    { label: 'RAG & Embeddings', icon: 'link', route: 'ai/rag' },
+    { label: 'MCP', icon: 'plug', route: 'ai/mcp' }
+  ] },
+  { section: 'Other', items: [
+    { label: 'Projects', icon: 'folder', route: 'projects' },
+    { label: 'Revision Center', icon: 'refresh', route: 'revision' },
+    { label: 'Assessments', icon: 'clipboard', route: 'assessments' },
+    { label: 'Notes', icon: 'file', route: 'notes' },
+    { label: 'Settings', icon: 'settings', route: 'settings' }
+  ] }
+];
+const NOTIFS = [
+  { id: 'nt1', text: 'Keep your streak alive. A 10-minute lesson counts.', ts: Date.now() - 20 * 60000 },
+  { id: 'nt2', text: 'TypeScript Fundamentals: the "Generics" lesson is ready.', ts: Date.now() - 2 * 3600000 },
+  { id: 'nt3', text: 'Revision reminder: two topics need review now.', ts: Date.now() - 5 * 3600000 },
+  { id: 'nt4', text: 'New project brief: Document Q&A with RAG.', ts: Date.now() - 26 * 3600000 }
+];
+
+const COURSES = [
+  {
+    id: 'js', title: 'JavaScript Fundamentals', category: 'Frontend', tracks: ['Frontend', 'Full Stack'], level: 'Beginner', hours: 6,
+    icon: 'code', gradient: 'grad-1', accessed: -9,
+    description: 'Core language mechanics: scope, closures, async execution and modern syntax.',
+    lessons: [
+      { id: 'js-1', module: 'Language Core', title: 'Scope & Closures', minutes: 25,
+        concept: 'A closure is a function that keeps access to the variables of the scope where it was created.',
+        explanation: "Every time a function runs, it gets its own small box of variables. If a function is created inside another function, it can still use the variables from the outer box. That is a closure. It lets you keep a value private and remember it between calls.",
+        tryCode: "function makeGreeter(name) {\n  return function () {\n    console.log('Hello, ' + name);\n  };\n}\n\nconst hiAlex = makeGreeter('Alex');\nhiAlex(); // Hello, Alex",
+        example: 'A counter factory returns a function that increments a count only it can see.',
+        code: "function makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\n\nconst next = makeCounter();\nnext(); // 1\nnext(); // 2",
+        exercise: 'Write createAccount(balance) that returns deposit and withdraw methods without exposing balance directly.',
+        challenge: 'Build memoize(fn) that caches results by its argument list.',
+        quiz: { q: 'What does a closure capture?', options: ['A copy of the global object', 'The variables of its lexical scope', 'Only its own arguments', 'The call stack'], answer: 1 } },
+      { id: 'js-2', module: 'Language Core', title: 'Arrays & Higher-Order Functions', minutes: 30,
+        concept: 'map, filter and reduce transform collections without mutating them.',
+        explanation: "map changes every item in a list and gives you a new list. filter keeps only the items that pass a test. reduce combines all the items into one value, such as a total. The original list does not change.",
+        tryCode: "const prices = [10, 25, 5];\n\nconst doubled = prices.map(p => p * 2);\nconst big = prices.filter(p => p > 8);\nconst sum = prices.reduce((total, p) => total + p, 0);\n\nconsole.log(doubled); // [20, 50, 10]\nconsole.log(big);     // [10, 25]\nconsole.log(sum);     // 40",
+        example: 'Total the price of in-stock items from a product list.',
+        code: "const items = [\n  { name: 'Keyboard', price: 40, stock: 3 },\n  { name: 'Mouse', price: 15, stock: 0 },\n];\n\nconst total = items\n  .filter(i => i.stock > 0)\n  .reduce((sum, i) => sum + i.price, 0); // 40",
+        exercise: 'Given an array of orders, return the count of orders per status using reduce.',
+        challenge: 'Implement groupBy(array, keyFn) without using a library.',
+        quiz: { q: 'Which method returns a new array of transformed values?', options: ['forEach', 'map', 'find', 'some'], answer: 1 } },
+      { id: 'js-3', module: 'Async Programming', title: 'Promises & async/await', minutes: 35,
+        concept: 'async functions return promises, and await pauses until a promise settles.',
+        explanation: "A promise is a value that will be ready later. async makes a function return a promise. await means wait here until the promise is ready, then continue. Promise.all waits for several promises at the same time.",
+        tryCode: "function wait(ms, value) {\n  return new Promise(resolve => setTimeout(() => resolve(value), ms));\n}\n\nasync function main() {\n  const a = await wait(100, 'first');\n  console.log(a); // first\n  const [b, c] = await Promise.all([wait(50, 'second'), wait(50, 'third')]);\n  console.log(b, c); // second third\n}\nmain();",
+        example: 'Fetch two resources in parallel and wait for both.',
+        code: "async function loadDashboard() {\n  const [user, stats] = await Promise.all([\n    fetch('/api/user').then(r => r.json()),\n    fetch('/api/stats').then(r => r.json()),\n  ]);\n  return { user, stats };\n}",
+        exercise: 'Write a retry(fn, times) helper that retries a failing async function.',
+        challenge: 'Add a timeout so each retry attempt is cancelled after two seconds.',
+        quiz: { q: 'What does Promise.all do when one promise rejects?', options: ['Waits for all to finish', 'Resolves with partial results', 'Rejects immediately with that reason', 'Ignores the rejection'], answer: 2 } }
+    ]
+  },
+  {
+    id: 'ts', title: 'TypeScript Fundamentals', category: 'Frontend', tracks: ['Frontend', 'Full Stack'], level: 'Intermediate', hours: 5,
+    icon: 'terminal', gradient: 'grad-2', accessed: -2,
+    description: 'Add static types to JavaScript with annotations, interfaces and generics.',
+    lessons: [
+      { id: 'ts-1', module: 'Type System', title: 'Types & Annotations', minutes: 25,
+        concept: 'Annotations tell the compiler what shape a value must have before the code runs.',
+        explanation: "A type tells TypeScript what kind of value a variable holds, such as a number or a string. If you pass the wrong kind of value, TypeScript shows an error before the code runs. A union type like 'idle' or 'error' means the value must be one of those choices.",
+        tryCode: "function greet(name: string, age: number): string {\n  return name + ' is ' + age + ' years old';\n}\n\ngreet('Sara', 30);      // OK\n// greet('Sara', '30'); // Error: age must be a number",
+        example: 'A function that formats a price only accepts numbers.',
+        code: "function formatPrice(amount: number, currency = 'USD'): string {\n  return new Intl.NumberFormat('en-US', {\n    style: 'currency',\n    currency,\n  }).format(amount);\n}",
+        exercise: 'Type a function that takes an array of strings and returns the longest one.',
+        challenge: 'Create a union type Status that only allows idle, loading and error.',
+        quiz: { q: 'What does the union type of two string literals express?', options: ['A value that must be both', 'A value that can be one of the listed types', 'A value that can be any type', 'An optional field'], answer: 1 } },
+      { id: 'ts-2', module: 'Type System', title: 'Interfaces vs Type Aliases', minutes: 30,
+        concept: 'Interfaces describe object shapes and can be extended. Type aliases also describe unions and primitives.',
+        explanation: "An interface describes the shape of an object: which fields it has and what type each field is. You can extend an interface to add more fields. A type alias gives a name to any type, including unions. A simple rule: use interface for objects and type for choices.",
+        tryCode: "interface Product {\n  id: number;\n  name: string;\n}\n\ninterface CartItem extends Product {\n  quantity: number;\n}\n\ntype Status = 'idle' | 'loading' | 'error';\n\nconst item: CartItem = { id: 1, name: 'Pen', quantity: 2 };\nlet status: Status = 'loading';",
+        example: 'Model a User shape and extend it for an Admin.',
+        code: "interface User {\n  id: string;\n  email: string;\n}\n\ninterface Admin extends User {\n  permissions: string[];\n}",
+        exercise: 'Create an Admin type that adds a permissions array to User using an intersection type alias.',
+        challenge: 'Write ApiResponse<T> as either an object with data of type T or an object with an error string.',
+        quiz: { q: 'Which construct can describe a union of string literals?', options: ['interface', 'type alias', 'class', 'namespace'], answer: 1 } },
+      { id: 'ts-3', module: 'Advanced Types', title: 'Generics', minutes: 35,
+        concept: 'Generics let a function or type work with any type while keeping the relationships between inputs and outputs intact.',
+        explanation: "Generics let you write one function that works with many types. You use a placeholder such as T in angle brackets. When you call the function, T becomes the real type you pass in, so the output type matches the input type.",
+        tryCode: "function wrap<T>(value: T): T[] {\n  return [value];\n}\n\nconst numbers = wrap(5);  // number[]\nconst words = wrap('hi'); // string[]\nconsole.log(numbers, words);",
+        example: 'A first() helper returns the same element type it receives.',
+        code: "function first<T>(items: T[]): T | undefined {\n  return items[0];\n}\n\nconst n = first([1, 2, 3]);   // number | undefined\nconst s = first(['a', 'b']); // string | undefined",
+        exercise: 'Write a Result type with ok and error variants, and a helper ok(value) that returns it.',
+        challenge: 'Implement a typed pick(obj, keys) helper using K extends keyof T.',
+        quiz: { q: 'What is the purpose of a type parameter?', options: ['To run code at runtime', 'To let types vary per use while staying related', 'To rename variables', 'To disable type checking'], answer: 1 } }
+    ]
+  },
+  {
+    id: 'react', title: 'React Fundamentals', category: 'Frontend', tracks: ['Frontend', 'Full Stack'], level: 'Intermediate', hours: 7,
+    icon: 'layers', gradient: 'grad-3', accessed: -5,
+    description: 'Build interactive interfaces with components, state and effects.',
+    lessons: [
+      { id: 'react-1', module: 'Foundations', title: 'Components & JSX', minutes: 25,
+        concept: 'A component is a function that returns JSX describing part of the UI.',
+        explanation: "A component is a function that returns some UI. JSX is the HTML-like code you write inside it. Props are the inputs you pass to a component, like arguments to a normal function. The same component can show different content with different props.",
+        tryCode: "function Greeting({ name }) {\n  return <h2>Hello, {name}!</h2>;\n}\n\nfunction App() {\n  return (\n    <div>\n      <Greeting name='Ali' />\n      <Greeting name='Mina' />\n    </div>\n  );\n}",
+        example: 'A ProductCard receives its data through props.',
+        code: "function ProductCard({ name, price }) {\n  return (\n    <article className='card'>\n      <h3>{name}</h3>\n      <p>{price}</p>\n    </article>\n  );\n}",
+        exercise: 'Split a large component into a Header and a List component.',
+        challenge: 'Render three products where each card gets a stable key.',
+        quiz: { q: 'What do props represent?', options: ['Internal mutable state', 'Data passed from a parent component', 'Global CSS variables', 'Browser events only'], answer: 1 } },
+      { id: 'react-2', module: 'Foundations', title: 'State with useState', minutes: 30,
+        concept: 'useState stores a value. When it changes, React re-renders the component.',
+        explanation: "State is data that belongs to one component and can change over time. useState gives you the current value and a function to change it. When you change the state, React draws the screen again with the new value.",
+        tryCode: "function Counter() {\n  const [count, setCount] = useState(0);\n  return (\n    <div>\n      <p>You clicked {count} times</p>\n      <button onClick={() => setCount(count + 1)}>Click me</button>\n    </div>\n  );\n}",
+        example: 'A like button that toggles its own state.',
+        code: "function LikeButton() {\n  const [liked, setLiked] = useState(false);\n  return (\n    <button onClick={() => setLiked(v => !v)}>\n      {liked ? 'Liked' : 'Like'}\n    </button>\n  );\n}",
+        exercise: 'Build a counter with increment, decrement and reset buttons.',
+        challenge: 'Keep a todo list in state and add items through a controlled input.',
+        quiz: { q: 'Why use setCount(c => c + 1) in some cases?', options: ['It is faster to type', 'It reads the latest pending value', 'It skips re-rendering', 'It avoids state entirely'], answer: 1 } },
+      { id: 'react-3', module: 'Side Effects', title: 'Effects & Dependencies', minutes: 35,
+        concept: 'useEffect synchronizes a component with something outside React, such as a request or a timer.',
+        explanation: "useEffect runs code after the component appears on the screen. Use it for work outside React, such as fetching data or starting a timer. The dependency list tells React when to run the effect again. An empty list means run it only once.",
+        tryCode: "function Clock() {\n  const [time, setTime] = useState(new Date());\n  useEffect(() => {\n    const timer = setInterval(() => setTime(new Date()), 1000);\n    return () => clearInterval(timer); // stop the timer when the component leaves\n  }, []);\n  return <p>{time.toLocaleTimeString()}</p>;\n}",
+        example: 'Fetch a user whenever the userId prop changes.',
+        code: "function UserName({ userId }) {\n  const [name, setName] = useState('');\n  useEffect(() => {\n    let active = true;\n    fetch('/api/users/' + userId)\n      .then(r => r.json())\n      .then(u => { if (active) setName(u.name); });\n    return () => { active = false; };\n  }, [userId]);\n  return <span>{name}</span>;\n}",
+        exercise: 'Add a timer that updates every second and clears it on unmount.',
+        challenge: 'Explain why an empty dependency array runs the effect only once.',
+        quiz: { q: 'When does the cleanup function from useEffect run?', options: ['Never', 'Before the effect re-runs and on unmount', 'Only on the first render', 'After every paint'], answer: 1 } }
+    ]
+  },
+  {
+    id: 'node', title: 'Node.js Fundamentals', category: 'Backend', tracks: ['Backend', 'Full Stack'], level: 'Intermediate', hours: 6,
+    icon: 'server', gradient: 'grad-4', accessed: -1,
+    description: 'Server-side JavaScript: the event loop, HTTP APIs and streams.',
+    lessons: [
+      { id: 'node-1', module: 'Runtime', title: 'Event Loop Basics', minutes: 25,
+        concept: 'Node runs your JavaScript on a single thread and hands I/O to the system in the background.',
+        explanation: "Node.js runs your code on one main line of work called the event loop. Slow jobs, such as reading a file, are handed off, and their results come back later. Code inside setTimeout and promises runs after the current code finishes. Never block the loop with heavy work.",
+        tryCode: "console.log('first');\nsetTimeout(() => console.log('timeout'), 0);\nPromise.resolve().then(() => console.log('promise'));\nconsole.log('last');\n// Output: first, last, promise, timeout",
+        example: 'A setTimeout callback runs after the current synchronous code finishes.',
+        code: "console.log('start');\nsetTimeout(() => console.log('timer'), 0);\nPromise.resolve().then(() => console.log('promise'));\nconsole.log('end');\n// start, end, promise, timer",
+        exercise: 'Predict the output of a script that mixes setTimeout and promises, then run it.',
+        challenge: 'Measure how a CPU-heavy loop delays a concurrent timer.',
+        quiz: { q: 'Why is a long synchronous loop harmful in Node.js?', options: ['It only uses too much memory', 'It blocks the event loop so other requests wait', 'It disables promises', 'It closes the server'], answer: 1 } },
+      { id: 'node-2', module: 'Runtime', title: 'Building an HTTP API', minutes: 30,
+        concept: 'A server handles a request by matching its method and path, then returning a response.',
+        explanation: "An HTTP API receives requests and sends back answers. Each route has a method, such as GET to read or POST to create, and a path, such as /api/tasks. Express is a small library that makes routes easy to write. Send status 400 when the user sends bad data.",
+        tryCode: "app.post('/api/tasks', (req, res) => {\n  const title = req.body.title;\n  if (!title) {\n    return res.status(400).json({ error: 'Title is required' });\n  }\n  res.status(201).json({ id: 2, title });\n});",
+        example: 'A GET endpoint returns a JSON list of tasks.',
+        code: "const express = require('express');\nconst app = express();\napp.use(express.json());\n\napp.get('/api/tasks', (req, res) => {\n  res.json([{ id: 1, title: 'Learn streams' }]);\n});\n\napp.listen(3000);",
+        exercise: 'Add a POST /api/tasks route that validates a non-empty title.',
+        challenge: 'Return 400 with a clear message when the body is invalid.',
+        quiz: { q: 'Which status code signals that a request body failed validation?', options: ['200', '301', '400', '500'], answer: 2 } },
+      { id: 'node-3', module: 'Data Flow', title: 'Streams & Files', minutes: 30,
+        concept: 'Streams process data in chunks, so large files never need to fit in memory.',
+        explanation: "A stream reads or writes data in small pieces. You do not need to load a huge file into memory at once. pipe connects a reader to a writer. Backpressure means the reader waits when the writer is slow.",
+        tryCode: "const fs = require('fs');\nconst reader = fs.createReadStream('input.txt');\nreader.on('data', chunk => {\n  console.log('Got', chunk.length, 'bytes');\n});\nreader.on('end', () => console.log('Finished reading'));",
+        example: 'Copy a large log file without loading it fully.',
+        code: "const fs = require('fs');\nfs.createReadStream('big.log')\n  .pipe(fs.createWriteStream('copy.log'))\n  .on('finish', () => console.log('done'));",
+        exercise: 'Count lines in a file using a readable stream and the readline module.',
+        challenge: 'Write a transform stream that uppercases text chunks.',
+        quiz: { q: 'What is the main benefit of streams?', options: ['Faster CPU speed', 'Processing data in chunks with low memory use', 'Automatic encryption', 'Built-in caching'], answer: 1 } }
+    ]
+  },
+  {
+    id: 'ai', title: 'AI Fundamentals', category: 'AI Engineering', tracks: ['AI Engineering'], level: 'Beginner', hours: 4,
+    icon: 'cpu', gradient: 'grad-1', accessed: -5,
+    description: 'Machine learning basics for engineers: models, tokens, embeddings and evaluation.',
+    lessons: [
+      { id: 'ai-1', module: 'Core Ideas', title: 'What Is a Language Model', minutes: 25,
+        concept: 'A language model predicts the next token given the tokens before it.',
+        explanation: "A language model is a program that guesses the next token, which is a small piece of text, based on the tokens before it. It learned this by reading a lot of text. When it writes an answer, it repeats this guess many times. That is the core of what it does.",
+        tryCode: "const sentence = ['The', 'cat', 'sat', 'on', 'the'];\n// The model guesses the next word:\nconst guess = 'mat';\nconsole.log(sentence.join(' ') + ' ' + guess); // The cat sat on the mat",
+        example: 'Autocomplete in a messaging app is a small language model at work.',
+        code: "// Pseudocode for generation\nlet text = prompt;\nwhile (!done) {\n  const next = model.predictNextToken(text);\n  text += next;\n}",
+        exercise: 'List three everyday products that rely on next-token prediction.',
+        challenge: 'Explain why the same prompt can produce different outputs.',
+        quiz: { q: 'What does a language model predict?', options: ['The next token', 'The user intent only', 'The database schema', 'The page layout'], answer: 0 } },
+      { id: 'ai-2', module: 'Core Ideas', title: 'Tokens & Context Windows', minutes: 25,
+        concept: 'Text is split into tokens. The context window limits how many tokens a model can consider at once.',
+        explanation: "A token is a small piece of text, often part of a word. The context window is the maximum number of tokens a model can read at one time. If your text is too long, the model cannot see all of it. Shorter input costs less and keeps the model focused.",
+        tryCode: "function estimateTokens(text) {\n  return Math.ceil(text.length / 4); // about 4 characters per token\n}\n\nconst prompt = 'Summarize this article about cats.';\nconsole.log(estimateTokens(prompt)); // about 9 tokens",
+        example: 'A 3,000-word document may need several thousand tokens.',
+        code: "// Rough estimate: about 4 characters per token in English\nconst estimateTokens = text => Math.ceil(text.length / 4);\nestimateTokens('Hello, world!'); // 4",
+        exercise: 'Estimate the token count of a paragraph you wrote today.',
+        challenge: 'Design a strategy to keep a long chat within the context window.',
+        quiz: { q: 'What happens when input exceeds the context window?', options: ['The model gets faster', 'Excess content must be dropped or summarized', 'Tokens turn into characters', 'Nothing changes'], answer: 1 } },
+      { id: 'ai-3', module: 'Representations', title: 'Embeddings Intuition', minutes: 30,
+        concept: 'Embeddings map text to vectors where similar meanings sit close together.',
+        explanation: "An embedding turns text into a list of numbers. Texts with a similar meaning get similar numbers. We measure how close two lists are with a score called cosine similarity. A high score means the texts are related, which is how search finds matches.",
+        tryCode: "function cosineSimilarity(a, b) {\n  let dot = 0, normA = 0, normB = 0;\n  for (let i = 0; i < a.length; i++) {\n    dot += a[i] * b[i];\n    normA += a[i] * a[i];\n    normB += b[i] * b[i];\n  }\n  return dot / (Math.sqrt(normA) * Math.sqrt(normB));\n}\n\nconsole.log(cosineSimilarity([1, 0], [1, 0])); // 1, same direction\nconsole.log(cosineSimilarity([1, 0], [0, 1])); // 0, unrelated",
+        example: 'Searching for refund policy also finds money back guarantee.',
+        code: "function cosineSimilarity(a, b) {\n  const dot = a.reduce((s, x, i) => s + x * b[i], 0);\n  const norm = v => Math.sqrt(v.reduce((s, x) => s + x * x, 0));\n  return dot / (norm(a) * norm(b));\n}",
+        exercise: 'Compute the similarity of two three-dimensional vectors by hand.',
+        challenge: 'Rank five sentences by similarity to a query using a function.',
+        quiz: { q: 'What do nearby embedding vectors usually indicate?', options: ['Same spelling', 'Similar meaning', 'Same length', 'Same author'], answer: 1 } }
+    ]
+  },
+  {
+    id: 'llm', title: 'LLM Fundamentals', category: 'AI Engineering', tracks: ['AI Engineering'], level: 'Intermediate', hours: 5,
+    icon: 'message', gradient: 'grad-2', accessed: -20,
+    description: 'How large language models work, and how to tune and evaluate them.',
+    lessons: [
+      { id: 'llm-1', module: 'Architecture', title: 'Transformer Architecture', minutes: 30,
+        concept: 'Transformers use attention so that every token can weigh the other tokens when building its representation.',
+        explanation: "A transformer is the design behind most modern language models. Its main idea is attention. Attention lets each word look at the other words in the sentence to understand it. This is how the model knows that bank means something different when it appears near river.",
+        tryCode: "// A simple idea of attention: how much each word matters\nconst words = ['bank', 'river', 'the'];\nconst scores = { bank: 0.7, river: 0.9, the: 0.1 };\nwords.forEach(w => console.log(w, 'matters', scores[w]));",
+        example: 'In "bank by the river", attention helps link bank with river.',
+        code: "// Scaled dot-product attention (conceptual)\n// scores = softmax(Q * K^T / sqrt(d)) * V",
+        exercise: 'Describe in your own words what the Q, K and V matrices represent.',
+        challenge: 'Sketch the data flow through one transformer block.',
+        quiz: { q: 'What is the role of attention in a transformer?', options: ['Compressing images', 'Letting tokens weigh other tokens', 'Storing the file system', 'Rendering HTML'], answer: 1 } },
+      { id: 'llm-2', module: 'Generation', title: 'Sampling: Temperature & Top-p', minutes: 25,
+        concept: 'Sampling settings control how the model chooses among its likely next tokens.',
+        explanation: "Temperature controls how random the answer is. A low temperature picks the most likely words, so answers are steady. A high temperature allows surprising words, so answers are more creative. Top-p limits the choice to the most likely words that add up to a set amount.",
+        tryCode: "const settingsForFacts = { temperature: 0.1, top_p: 0.8 };  // steady, accurate\nconst settingsForIdeas = { temperature: 0.9, top_p: 0.95 }; // creative\nconsole.log('Facts:', settingsForFacts);\nconsole.log('Ideas:', settingsForIdeas);",
+        example: 'Use low temperature for data extraction and higher values for brainstorming.',
+        code: "const config = {\n  temperature: 0.2, // focused, repeatable\n  top_p: 0.9,       // consider the most likely 90% of mass\n  max_tokens: 500,\n};",
+        exercise: 'Run the same prompt at two temperatures and compare the variation.',
+        challenge: 'Write a rule that picks settings based on task type.',
+        quiz: { q: 'What does a lower temperature usually do?', options: ['Makes output more random', 'Makes output more deterministic', 'Increases the context window', 'Disables tokens'], answer: 1 } },
+      { id: 'llm-3', module: 'Quality', title: 'Evaluating LLM Output', minutes: 30,
+        concept: 'Evaluation turns subjective quality into repeatable checks against expected behavior.',
+        explanation: "To check an AI answer, you need a test. Write a few inputs and the answer you expect. Run them through the model and count how many pass. Do this again after every change, so you know whether the results got better or worse.",
+        tryCode: "function fakeModel(text) { return text; } // replace with a real model call\n\nconst tests = [\n  { input: 'Order 42 shipped today', expected: 'shipped' },\n  { input: 'Order 43 is late', expected: 'late' }\n];\n\nlet passed = 0;\nfor (const t of tests) {\n  const answer = fakeModel(t.input);\n  if (answer.includes(t.expected)) passed++;\n}\nconsole.log(passed + ' of ' + tests.length + ' tests passed');",
+        example: 'Check that a summary contains every required field.',
+        code: "const cases = [\n  { input: 'Order 42 shipped', expect: 'shipped' },\n];\nconst passed = cases.filter(c => run(c.input).includes(c.expect));\nconsole.log(passed.length + '/' + cases.length);",
+        exercise: 'Write five test cases for a classification prompt.',
+        challenge: 'Add an LLM-as-judge rubric and measure how often it agrees with human labels.',
+        quiz: { q: 'Why keep a fixed test set for evaluation?', options: ['To make the model larger', 'To compare results reliably across changes', 'To avoid writing prompts', 'To reduce latency'], answer: 1 } }
+    ]
+  },
+  {
+    id: 'prompt', title: 'Prompt Engineering', category: 'AI Engineering', tracks: ['AI Engineering'], level: 'Beginner', hours: 4,
+    icon: 'edit', gradient: 'grad-3', accessed: -3,
+    description: 'Write clear instructions, examples and output formats that models follow reliably.',
+    lessons: [
+      { id: 'prm-1', module: 'Foundations', title: 'Anatomy of a Prompt', minutes: 25,
+        concept: 'A strong prompt states the role, the task, the context and the constraints.',
+        explanation: "A good prompt is clear. Tell the model who it should act as, what task to do, what information to use, and what rules to follow. The more specific you are, the better the answer. Vague prompts give vague answers.",
+        tryCode: "const prompt = 'You are a friendly teacher. ' +\n  'Explain recursion to a 10-year-old. ' +\n  'Use one simple example and keep it under 100 words.';\nconsole.log(prompt);",
+        example: 'Turn "write a summary" into a prompt with audience, length and tone.',
+        code: "const prompt = [\n  'You are a technical editor.',\n  'Summarize the text below for a junior developer.',\n  'Use at most 3 bullet points and plain language.',\n  '',\n  'Text: ' + article,\n].join('\\n');",
+        exercise: 'Rewrite a vague prompt you use often, adding role, task, context and constraints.',
+        challenge: 'Build a reusable prompt template with named placeholders.',
+        quiz: { q: 'Which element helps most in a strong prompt?', options: ['Excessive exclamation marks', 'Explicit constraints and output expectations', 'A single keyword', 'Random examples'], answer: 1 } },
+      { id: 'prm-2', module: 'Techniques', title: 'Few-shot Examples', minutes: 30,
+        concept: 'Few-shot prompting shows the model a handful of input and output pairs before the real input.',
+        explanation: "Few-shot means giving the model a few examples before your real question. The model copies the pattern from your examples. Use examples that show the exact format you want. Two or three good examples are often enough.",
+        tryCode: "const examples = 'Review: Great food! -> Positive\\nReview: Cold and slow. -> Negative\\nReview: ';\nconst newReview = 'The staff was friendly.';\nconst prompt = examples + newReview + ' ->';\nconsole.log(prompt);",
+        example: 'Classify support tickets by showing three labeled samples.',
+        code: "const examples = [\n  { input: 'Card was charged twice', label: 'billing' },\n  { input: 'App crashes on login', label: 'bug' },\n];\n// Append the examples, then the new ticket, to the prompt.",
+        exercise: 'Create three few-shot examples for sentiment labels.',
+        challenge: 'Measure whether adding a fourth example changes accuracy on a test set.',
+        quiz: { q: 'What is the main purpose of few-shot examples?', options: ['Increase the token limit', 'Demonstrate the expected input and output pattern', 'Replace the system prompt', 'Train the model permanently'], answer: 1 } },
+      { id: 'prm-3', module: 'Techniques', title: 'Structured Output', minutes: 30,
+        concept: 'Asking for JSON or a fixed schema makes model output easier for code to parse and validate.',
+        explanation: "Structured output means asking the model to answer in a fixed format, such as JSON. Code can read JSON easily with JSON.parse. Always check the result, because the model can still make mistakes. If the check fails, you can ask the model again.",
+        tryCode: "const response = '{\"name\": \"Sara\", \"email\": \"sara@example.com\"}';\nconst data = JSON.parse(response);\n\nif (typeof data.name === 'string' && data.email.includes('@')) {\n  console.log('Valid contact:', data.name);\n} else {\n  console.log('Invalid, ask the model again');\n}",
+        example: 'Extract a contact card as JSON with name, email and phone.',
+        code: "const schema = {\n  name: 'string',\n  email: 'string | null',\n  phone: 'string | null',\n};\n// Ask: Return only JSON matching this schema.\nJSON.parse(response); // then validate each field",
+        exercise: 'Write a prompt that returns a JSON array of action items from meeting notes.',
+        challenge: 'Add a validation loop that retries once when the JSON is invalid.',
+        quiz: { q: 'Why request structured output?', options: ['It makes answers longer', 'Code can parse and validate it reliably', 'It removes the need for testing', 'It changes the model'], answer: 1 } }
+    ]
+  },
+  {
+    id: 'agents', title: 'AI Agent Development', category: 'AI Engineering', tracks: ['AI Engineering'], level: 'Advanced', hours: 8,
+    icon: 'zap', gradient: 'grad-4', accessed: -7,
+    description: 'Design agents that reason, call tools, plan steps and recover from errors.',
+    lessons: [
+      { id: 'agt-1', module: 'Core Loop', title: 'The Agent Loop', minutes: 35,
+        concept: 'An agent repeatedly asks a model what to do next, runs the chosen action and feeds the result back.',
+        explanation: "An agent is an AI that works in a loop. It thinks about the task, picks an action such as searching or calculating, runs that action, and reads the result. It repeats this until it has an answer. A step limit stops it from running forever.",
+        tryCode: "let steps = 0;\nconst maxSteps = 3;\nwhile (steps < maxSteps) {\n  steps++;\n  console.log('Step', steps, ': think, act, read result');\n}\nconsole.log('Stopped after', steps, 'steps');",
+        example: 'A research agent searches, reads a page, then decides whether to search again.',
+        code: "async function agentLoop(task, tools, maxSteps = 5) {\n  const history = [{ role: 'user', content: task }];\n  for (let step = 0; step < maxSteps; step++) {\n    const reply = await callModel(history, tools);\n    if (!reply.toolCall) return reply.text;\n    const result = await tools[reply.toolCall.name](reply.toolCall.args);\n    history.push({ role: 'tool', content: JSON.stringify(result) });\n  }\n  throw new Error('Step limit reached');\n}",
+        exercise: 'Trace the message history for a two-step task by hand.',
+        challenge: 'Add a cost guard that stops the loop when token usage exceeds a budget.',
+        quiz: { q: 'Why does an agent loop need a step limit?', options: ['To make answers shorter', 'To prevent endless loops and runaway cost', 'To improve embeddings', 'To remove the tools'], answer: 1 } },
+      { id: 'agt-2', module: 'Tools', title: 'Tool Calling', minutes: 30,
+        concept: 'Tool calling lets a model request a function with structured arguments, which your code then executes.',
+        explanation: "Tool calling lets the model ask your code to run a function. The model sends a tool name and some arguments. Your code checks the arguments, runs the real function, and sends the result back. Never run a tool before checking its input.",
+        tryCode: "const tools = {\n  add: (a, b) => a + b,\n};\n\n// Pretend the model asked for this call:\nconst modelRequest = { name: 'add', args: { a: 2, b: 3 } };\n\nif (tools[modelRequest.name]) {\n  const result = tools[modelRequest.name](modelRequest.args.a, modelRequest.args.b);\n  console.log('Tool result:', result); // 5\n}",
+        example: 'A weather tool takes a city and returns a forecast.',
+        code: "const weatherTool = {\n  name: 'get_weather',\n  description: 'Get current weather for a city',\n  parameters: {\n    type: 'object',\n    properties: { city: { type: 'string' } },\n    required: ['city'],\n  },\n};",
+        exercise: 'Write a tool schema for a function that creates a calendar event.',
+        challenge: 'Reject tool calls with unknown names or invalid arguments, and return the error to the model.',
+        quiz: { q: 'What should happen before running a tool call from a model?', options: ['Nothing, trust the model', 'Validate the arguments against the schema', 'Restart the server', 'Delete the history'], answer: 1 } },
+      { id: 'agt-3', module: 'Reasoning', title: 'Planning & Reflection', minutes: 35,
+        concept: 'Planning breaks a goal into steps. Reflection checks whether each result meets the goal.',
+        explanation: "Planning means breaking a big goal into small steps. Reflection means checking each result. If a result is not good, the agent tries again using feedback. Together, they help an agent finish harder tasks with fewer mistakes.",
+        tryCode: "const steps = ['Read the text', 'Write a draft', 'Check the length'];\n\nfor (const step of steps) {\n  let done = false;\n  let attempts = 0;\n  while (!done && attempts < 2) {\n    attempts++;\n    done = true; // pretend the check passed\n  }\n  console.log(step, 'done after', attempts, 'attempt(s)');\n}",
+        example: 'An agent drafts a report, critiques it against a checklist, then revises it.',
+        code: "async function planAndRun(goal) {\n  const plan = await model('Break this goal into steps: ' + goal);\n  for (const step of plan.steps) {\n    const out = await execute(step);\n    const check = await model('Does this meet the criteria? ' + out);\n    if (!check.pass) await execute(step, check.feedback);\n  }\n}",
+        exercise: 'Write acceptance criteria for an agent that summarizes a web page.',
+        challenge: 'Log every plan revision so you can review why the agent changed course.',
+        quiz: { q: 'What is reflection in an agent?', options: ['Rendering a mirror UI', 'Checking results against goals and retrying with feedback', 'Copying the prompt', 'Deleting old tools'], answer: 1 } }
+    ]
+  }
+];
+const LESSONS = [];
+COURSES.forEach(c => c.lessons.forEach(l => { l.courseId = c.id; LESSONS.push(l); }));
+
+/* =========================================================
+   JS 3. LOOKUPS, SEEDS & LOCALSTORAGE
+   ========================================================= */
+const courseById = id => COURSES.find(c => c.id === id);
+const lessonById = id => LESSONS.find(l => l.id === id);
+const isDone = id => S.completed.includes(id);
+const courseDoneCount = c => c.lessons.filter(l => isDone(l.id)).length;
+const courseProgress = c => Math.round(courseDoneCount(c) / c.lessons.length * 100);
+const nextLesson = c => c.lessons.find(l => !isDone(l.id)) || c.lessons[0];
+const hoursLearned = () => Math.round((18 + S.completed.length * 0.75) * 10) / 10;
+const groupModules = c => {
+  const map = new Map();
+  c.lessons.forEach(l => { if (!map.has(l.module)) map.set(l.module, []); map.get(l.module).push(l); });
+  return [...map.entries()];
+};
+
+const seedRevisions = () => [
+  { id: 'r1', topic: 'Closures & Scope', source: 'JavaScript Fundamentals', original: addDays(-14), next: addDays(-1), priority: 'High' },
+  { id: 'r2', topic: 'Generics', source: 'TypeScript Fundamentals', original: addDays(-6), next: addDays(0), priority: 'High' },
+  { id: 'r3', topic: 'Embeddings Intuition', source: 'AI Fundamentals', original: addDays(-10), next: addDays(1), priority: 'Medium' },
+  { id: 'r4', topic: 'Event Loop', source: 'Node.js Fundamentals', original: addDays(-4), next: addDays(3), priority: 'Low' },
+  { id: 'r5', topic: 'Few-shot Prompting', source: 'Prompt Engineering', original: addDays(-2), next: addDays(5), priority: 'Medium' }
+];
+const seedNotes = () => [
+  { id: 'n1', title: 'Closures cheat sheet', courseId: 'js', body: 'A closure is created every time a function is defined inside another function. Use closures for private state and factories.', updated: new Date(Date.now() - 2 * 86400000).toISOString() }
+];
+const seedActivity = () => {
+  const now = Date.now(), H = 3600000;
+  return [
+    { type: 'lesson', text: 'Completed "Scope & Closures"', ts: now - 26 * H },
+    { type: 'course', text: 'Opened Node.js Fundamentals', ts: now - 30 * H },
+    { type: 'exercise', text: 'Solved exercise: Scope & Closures', ts: now - 50 * H },
+    { type: 'lesson', text: 'Completed "Event Loop Basics"', ts: now - 3 * 24 * H },
+    { type: 'course', text: 'Opened TypeScript Fundamentals', ts: now - 4 * 24 * H }
+  ];
+};
+
+const store = {
+  get(key, fallback) {
+    try {
+      const raw = localStorage.getItem('aiea:' + key);
+      return raw === null ? JSON.parse(JSON.stringify(fallback)) : JSON.parse(raw);
+    } catch (e) { return JSON.parse(JSON.stringify(fallback)); }
+  },
+  set(key, value) { try { localStorage.setItem('aiea:' + key, JSON.stringify(value)); } catch (e) { /* storage unavailable */ } }
+};
+
+const S = {
+  completed: store.get('completed', DEFAULT_COMPLETED),
+  solved: store.get('solved', ['js-1']),
+  tasks: store.get('tasks', ['t1']),
+  roadmap: store.get('roadmap', ROADMAP_DEFAULT),
+  revisions: store.get('revisions', seedRevisions()),
+  notes: store.get('notes', seedNotes()),
+  projects: store.get('projects', []),
+  quizAnswers: store.get('quizAnswers', {}),
+  accessed: store.get('accessed', {}),
+  activity: store.get('activity', seedActivity()),
+  notifsRead: store.get('notifsRead', false),
+  navOpen: store.get('navOpen', { 'my-learning': true }),
+  profile: store.get('profile', { name: 'Alex Morgan' }),
+  theme: store.get('theme', 'light'),
+  sidebar: store.get('sidebar', null),
+  streak: store.get('streak', { count: 5, last: null }),
+  prefs: store.get('prefs', { reminders: true, revisionAlerts: true })
+};
+
+// UI state (not persisted)
+let currentNav = 'dashboard';
+let courseQuery = '';
+let practiceFilter = 'all';
+let noteDraft = null;
+let resetArmed = false;
+let toastTimer = null;
+let routeHash = '';
+
+/* =========================================================
+   JS 4. LAYOUT, THEME, DROPDOWNS & TOASTS
+   ========================================================= */
+const mobileMQ = window.matchMedia('(max-width: 767px)');
+
+function applyLayout() {
+  const mobile = mobileMQ.matches;
+  const pref = S.sidebar || (window.innerWidth < 1100 ? 'collapsed' : 'expanded');
+  document.body.classList.toggle('sb-collapsed', !mobile && pref === 'collapsed');
+  if (!mobile) document.body.classList.remove('mobile-open');
+}
+function toggleSidebar() {
+  if (mobileMQ.matches) { document.body.classList.toggle('mobile-open'); return; }
+  const collapsed = !document.body.classList.contains('sb-collapsed');
+  S.sidebar = collapsed ? 'collapsed' : 'expanded';
+  store.set('sidebar', S.sidebar);
+  applyLayout();
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', S.theme);
+  renderHeaderBits();
+}
+function setTheme(t) {
+  S.theme = t;
+  store.set('theme', t);
+  applyTheme();
+}
+
+const DD_IDS = ['notif-menu', 'user-menu', 'search-results'];
+function closeDropdowns(except) {
+  DD_IDS.forEach(id => { if (id !== except) document.getElementById(id).classList.remove('open'); });
+}
+function toggleDropdown(id) {
+  const el = document.getElementById(id);
+  const open = el.classList.contains('open');
+  closeDropdowns();
+  el.classList.toggle('open', !open);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function renderHeaderBits() {
+  const initials = S.profile.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'AE';
+  document.querySelectorAll('[data-initials]').forEach(el => { el.textContent = initials; });
+  document.getElementById('user-name').textContent = S.profile.name;
+  document.getElementById('theme-btn').innerHTML = icon(S.theme === 'dark' ? 'sun' : 'moon');
+}
+
+function renderNotifPanel() {
+  const unread = S.notifsRead ? 0 : NOTIFS.length;
+  const badge = document.getElementById('notif-badge');
+  badge.textContent = unread;
+  badge.hidden = unread === 0;
+  document.getElementById('notif-list').innerHTML = NOTIFS.map(n =>
+    `<div class="dd-item"><span class="dot ${S.notifsRead ? 'read' : ''}"></span><div><p>${esc(n.text)}</p><span class="muted small">${relTime(n.ts)}</span></div></div>`
+  ).join('');
+}
+
+function renderSearchResults() {
+  const raw = document.getElementById('global-search').value;
+  const q = raw.trim().toLowerCase();
+  const box = document.getElementById('search-results');
+  if (!q) { box.classList.remove('open'); return; }
+  const courses = COURSES.filter(c => `${c.title} ${c.category}`.toLowerCase().includes(q)).slice(0, 4);
+  const lessons = LESSONS.filter(l => `${l.title} ${l.concept}`.toLowerCase().includes(q)).slice(0, 6);
+  let html = '';
+  courses.forEach(c => {
+    html += `<a class="dd-item" href="${link('courses/' + c.id)}"><span class="dd-tag">Course</span><div><p>${esc(c.title)}</p><span class="muted small">${esc(c.category)}</span></div></a>`;
+  });
+  lessons.forEach(l => {
+    html += `<a class="dd-item" href="${link('courses/' + l.courseId + '/lessons/' + l.id)}"><span class="dd-tag">Lesson</span><div><p>${esc(l.title)}</p><span class="muted small">${esc(courseById(l.courseId).title)}</span></div></a>`;
+  });
+  box.innerHTML = html || `<div class="dd-empty">No results for "${esc(raw.trim())}"</div>`;
+  box.classList.add('open');
+}
+
+/* =========================================================
+   JS 5. SIDEBAR & ROUTING
+   ========================================================= */
+const isActive = route => route === currentNav;
+
+function navItem(item) {
+  if (item.children) {
+    const childActive = item.children.some(c => isActive(c.route));
+    const open = !!S.navOpen[item.key] || childActive;
+    return `<div class="nav-group ${open ? 'open' : ''}">
+      <button class="nav-link ${childActive ? 'active' : ''}" data-action="toggle-submenu" data-key="${item.key}" data-tip="${esc(item.label)}" aria-expanded="${open}">
+        <span class="ico" data-icon="${item.icon}"></span><span class="nav-label">${esc(item.label)}</span><span class="chev" data-icon="chevron-down"></span>
+      </button>
+      <div class="submenu">${item.children.map(c =>
+        `<a class="nav-link sub ${isActive(c.route) ? 'active' : ''}" href="${link(c.route)}">${esc(c.label)}</a>`).join('')}</div>
+    </div>`;
+  }
+  return `<a class="nav-link ${isActive(item.route) ? 'active' : ''}" href="${link(item.route)}" data-tip="${esc(item.label)}">
+      <span class="ico" data-icon="${item.icon}"></span><span class="nav-label">${esc(item.label)}</span></a>`;
+}
+function renderSidebar() {
+  document.getElementById('nav').innerHTML = NAV.map(sec =>
+    `<div class="nav-section"><div class="nav-group-title">${sec.section}</div>${sec.items.map(navItem).join('')}</div>`
+  ).join('');
+  hydrateIcons(document.getElementById('nav'));
+}
+function hydrateIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+}
+
+function parseRoute() {
+  let raw = (routeHash || '#/dashboard').replace(/^#\/?/, '');
+  try { raw = decodeURIComponent(raw); } catch (e) { /* keep raw */ }
+  const parts = raw.split('/').filter(Boolean);
+  const head = parts[0] || 'dashboard';
+  const a = parts[1], b = parts[2], c = parts[3];
+  switch (head) {
+    case 'dashboard': return { view: 'dashboard', nav: 'dashboard' };
+    case 'courses':
+      if (a && b === 'lessons' && c) return { view: 'lesson', courseId: a, lessonId: c, nav: 'courses/' + a };
+      if (a) return { view: 'course', courseId: a, nav: 'courses/' + a };
+      return { view: 'courses', nav: 'courses' };
+    case 'in-progress': return { view: 'in-progress', nav: 'in-progress' };
+    case 'completed': return { view: 'completed', nav: 'completed' };
+    case 'paths': return { view: 'paths', nav: 'paths' };
+    case 'track': return { view: 'track', track: a || '', nav: 'track/' + (a || '') };
+    case 'practice': return { view: 'practice', nav: 'practice' };
+    case 'ai': {
+      const topic = AI_TOPICS[a] ? a : 'fundamentals';
+      return { view: 'ai', topic, nav: 'ai/' + topic };
+    }
+    case 'projects': return { view: 'projects', nav: 'projects' };
+    case 'revision': return { view: 'revision', nav: 'revision' };
+    case 'assessments': return { view: 'assessments', nav: 'assessments' };
+    case 'notes': return { view: 'notes', nav: 'notes' };
+    case 'settings': return { view: 'settings', nav: 'settings' };
+    default: return { view: 'dashboard', nav: 'dashboard' };
+  }
+}
+
+function crumbsHTML(crumbs) {
+  const all = [{ label: 'Home', href: link('dashboard') }, ...crumbs];
+  return all.map((c, i) => {
+    const last = i === all.length - 1;
+    const inner = c.href && !last ? `<a href="${c.href}">${esc(c.label)}</a>` : `<span>${esc(c.label)}</span>`;
+    return (i ? icon('chevron-right') : '') + inner;
+  }).join('');
+}
+
+function markAccessed(c) {
+  const today = isoDate();
+  if (S.accessed[c.id] !== today) {
+    S.accessed[c.id] = today;
+    store.set('accessed', S.accessed);
+    logActivity('course', `Opened ${c.title}`);
+  }
+}
+function logActivity(type, text) {
+  S.activity.unshift({ type, text, ts: Date.now() });
+  S.activity = S.activity.slice(0, 12);
+  store.set('activity', S.activity);
+}
+
+/* =========================================================
+   JS 6. SHARED COMPONENTS
+   ========================================================= */
+const pageHead = (title, sub, actions = '') =>
+  `<div class="page-head"><div><h2>${title}</h2><p class="muted">${sub}</p></div>${actions}</div>`;
+const emptyState = (title, text, action = '') =>
+  `<div class="empty"><h3>${title}</h3><p>${text}</p>${action}</div>`;
+const statCard = s =>
+  `<div class="card stat"><div class="stat-icon tone-${s.tone}">${icon(s.icon)}</div><div><span class="muted small">${s.label}</span><strong class="stat-value">${s.value}</strong><span class="muted small">${s.hint}</span></div></div>`;
+
+function lastAccessedLabel(c) {
+  return relativeDay(S.accessed[c.id] || addDays(c.accessed));
+}
+function continueCard(c) {
+  const p = courseProgress(c), nl = nextLesson(c);
+  const target = p === 100 ? link('courses/' + c.id) : link('courses/' + c.id + '/lessons/' + nl.id);
+  return `<article class="card course-card lift">
+    <div class="course-card-top"><span class="course-icon ${c.gradient}">${icon(c.icon)}</span><span class="pill muted">${esc(c.category)}</span></div>
+    <h3><a href="${link('courses/' + c.id)}">${esc(c.title)}</a></h3>
+    <p class="muted small clamp">${esc(c.description)}</p>
+    <div class="meta-row"><span>Last accessed ${lastAccessedLabel(c)}</span><span>${c.lessons.length - courseDoneCount(c)} lessons left</span></div>
+    <div class="progress-row"><div class="progress"><span style="width:${p}%"></span></div><strong>${p}%</strong></div>
+    <a class="btn btn-primary btn-sm" href="${target}">${p === 100 ? 'Review Course' : 'Continue Learning'}</a>
+  </article>`;
+}
+function courseCard(c) {
+  const p = courseProgress(c), href = link('courses/' + c.id);
+  return `<article class="card course-card lift">
+    <div class="course-card-top"><span class="course-icon ${c.gradient}">${icon(c.icon)}</span><span class="pill muted">${esc(c.category)}</span></div>
+    <h3><a href="${href}">${esc(c.title)}</a></h3>
+    <p class="muted small clamp">${esc(c.description)}</p>
+    <div class="course-meta"><span>${c.lessons.length} lessons · ${c.hours}h</span><span>${esc(c.level)}</span></div>
+    <div class="progress-row"><div class="progress"><span style="width:${p}%"></span></div><strong>${p}%</strong></div>
+    <a class="btn btn-ghost btn-sm" href="${href}">View course</a>
+  </article>`;
+}
+function lessonRow(l, showCourse = false) {
+  const d = isDone(l.id), c = courseById(l.courseId);
+  return `<li class="lesson-row">
+    <button class="check ${d ? 'on' : ''}" data-action="toggle-lesson" data-id="${l.id}" aria-label="${d ? 'Mark incomplete' : 'Mark complete'}: ${esc(l.title)}">${d ? icon('check') : ''}</button>
+    <div class="lesson-main"><a class="lesson-title" href="${link('courses/' + l.courseId + '/lessons/' + l.id)}">${esc(l.title)}</a>${showCourse ? `<span class="muted small">${esc(c.title)} · ${esc(l.module)}</span>` : ''}</div>
+    <span class="muted small">${l.minutes} min</span>
+  </li>`;
+}
+const sortedRevisions = () => [...S.revisions].sort((a, b) => a.next.localeCompare(b.next));
+function revState(r) {
+  const d = dayDiff(r.next);
+  if (d < 0) return { label: 'Overdue', cls: 'danger' };
+  if (d === 0) return { label: 'Due today', cls: 'warning' };
+  return { label: `In ${d} ${d === 1 ? 'day' : 'days'}`, cls: 'success' };
+}
+function revRow(r, deletable = false) {
+  const st = revState(r);
+  return `<div class="rev-row">
+    <div class="rev-topic"><strong>${esc(r.topic)}</strong><span class="muted small">${esc(r.source)}</span></div>
+    <div class="rev-date"><span class="label">Original</span>${fmtDate(r.original)}</div>
+    <div class="rev-date"><span class="label">Next revision</span>${fmtDate(r.next)}<span class="pill ${st.cls}">${st.label}</span></div>
+    <select class="select-sm" data-revision-priority="${r.id}" aria-label="Revision priority for ${esc(r.topic)}">${['High', 'Medium', 'Low'].map(p => `<option ${p === r.priority ? 'selected' : ''}>${p}</option>`).join('')}</select>
+    <div class="rev-actions"><button class="btn btn-ghost btn-sm" data-action="revise" data-id="${r.id}">Mark revised</button>${deletable ? `<button class="icon-btn" data-action="delete-revision" data-id="${r.id}" aria-label="Delete topic">${icon('trash')}</button>` : ''}</div>
+  </div>`;
+}
+const ROADMAP_STATUS = { not: { label: 'Not Started', cls: 'muted' }, progress: { label: 'In Progress', cls: '' }, done: { label: 'Completed', cls: 'success' } };
+function roadmapNode(name, i) {
+  const st = S.roadmap[i] || 'not';
+  return `<button class="roadmap-node status-${st}" data-action="cycle-roadmap" data-index="${i}" title="Click to change status">
+    <span class="node-num">${st === 'done' ? icon('check') : i + 1}</span>
+    <span class="node-body"><span class="node-name">${esc(name)}</span><span class="pill ${ROADMAP_STATUS[st].cls}">${ROADMAP_STATUS[st].label}</span></span>
+  </button>`;
+}
+function quizHTML(l) {
+  const q = l.quiz, ans = S.quizAnswers[l.id], answered = ans !== undefined;
+  const opts = q.options.map((o, i) => {
+    let cls = '';
+    if (answered) { if (i === q.answer) cls = 'correct'; else if (i === ans) cls = 'wrong'; }
+    return `<button class="quiz-opt ${cls}" data-action="quiz" data-id="${l.id}" data-opt="${i}" ${answered ? 'disabled' : ''}><span class="opt-letter">${'ABCD'[i]}</span>${esc(o)}</button>`;
+  }).join('');
+  const feedback = answered ? `<div class="quiz-feedback ${ans === q.answer ? 'ok' : 'bad'}">
+      <span>${ans === q.answer ? 'Correct!' : 'Not quite. The answer is: ' + esc(q.options[q.answer])}</span>
+      <button class="btn btn-ghost btn-sm" data-action="quiz-reset" data-id="${l.id}">Try again</button>
+    </div>` : '';
+  return `<p class="quiz-q">${esc(q.q)}</p><div class="quiz-options">${opts}</div>${feedback}`;
+}
+
+/* =========================================================
+   JS 7. VIEWS: DASHBOARD & COURSE BROWSING
+   ========================================================= */
+function vDashboard() {
+  const name = (S.profile.name.split(' ')[0]) || 'there';
+  const msgs = [
+    'Small steps every day compound into real engineering skill.',
+    'Ship something small today. Momentum beats perfection.',
+    'Explain a concept out loud and you will own it.',
+    'Consistency is the fastest path from learner to builder.',
+    'Every bug you debug is a lesson you will not forget.'
+  ];
+  const msg = msgs[new Date().getDate() % msgs.length];
+  const started = COURSES.filter(c => { const p = courseProgress(c); return p > 0 && p < 100; }).sort((a, b) => courseProgress(b) - courseProgress(a));
+  const fresh = COURSES.filter(c => courseProgress(c) === 0);
+  const cont = [...started, ...fresh].slice(0, 3);
+  const doneCourses = COURSES.filter(c => courseProgress(c) === 100).length;
+  const tasksDone = TASKS.filter(t => S.tasks.includes(t.id)).length;
+  const taskPct = Math.round(tasksDone / TASKS.length * 100);
+  const stats = [
+    { label: 'Total Courses', value: COURSES.length, icon: 'book', tone: 'primary', hint: `Across ${new Set(COURSES.map(c => c.category)).size} categories` },
+    { label: 'Courses Completed', value: doneCourses, icon: 'check', tone: 'success', hint: `${Math.round(doneCourses / COURSES.length * 100)}% of the catalog` },
+    { label: 'Learning Hours', value: hoursLearned(), icon: 'clock', tone: 'accent', hint: 'Total time invested' },
+    { label: 'Current Streak', value: `${S.streak.count} days`, icon: 'flame', tone: 'warning', hint: 'Keep it alive today' }
+  ];
+  const legend = `<div class="legend">
+    <span><i style="background:var(--text-muted)"></i>Not started</span>
+    <span><i style="background:var(--primary)"></i>In progress</span>
+    <span><i style="background:var(--success)"></i>Completed</span></div>`;
+  const plan = `<section class="card">
+    <div class="card-head"><div><h3>Today's Learning Plan</h3><p class="muted small">${TASKS.length} tasks · about ${TASKS.reduce((s, t) => s + t.minutes, 0)} min</p></div>
+      <span class="pill">${tasksDone}/${TASKS.length} done</span></div>
+    <div class="progress"><span style="width:${taskPct}%"></span></div>
+    <ul class="task-list" style="margin-top:12px">${TASKS.map(t => {
+      const on = S.tasks.includes(t.id);
+      return `<li class="task ${on ? 'is-done' : ''}">
+        <button class="check ${on ? 'on' : ''}" data-action="toggle-task" data-id="${t.id}" aria-label="Mark ${esc(t.title)} ${on ? 'not done' : 'done'}">${on ? icon('check') : ''}</button>
+        <div class="task-body"><strong>${esc(t.title)}</strong><span class="muted small">${esc(t.desc)}</span></div>
+        <span class="pill muted">${t.minutes} min</span></li>`;
+    }).join('')}</ul></section>`;
+  const typeIcon = { lesson: 'check', course: 'book', exercise: 'code' };
+  const activity = `<section class="card">
+    <div class="card-head"><h3>Recent Activity</h3><span class="muted small">Last 5 events</span></div>
+    <ul class="activity">${S.activity.slice(0, 5).map(a =>
+      `<li><span class="act-icon act-${a.type}">${icon(typeIcon[a.type] || 'check')}</span><div><p>${esc(a.text)}</p><span class="muted small">${relTime(a.ts)}</span></div></li>`
+    ).join('')}</ul></section>`;
+  const revs = sortedRevisions().slice(0, 5);
+  const html = `
+    <section class="card hero">
+      <div>
+        <span class="eyebrow">${todayLabel()}</span>
+        <h2 class="hero-title">Welcome back, ${esc(name)}</h2>
+        <p class="hero-msg">${msg}</p>
+      </div>
+      <div class="streak-badge"><span class="flame" data-icon="flame"></span><div><strong>${S.streak.count}-day streak</strong><span>Current learning streak</span></div></div>
+    </section>
+    <div class="grid g-stats">${stats.map(statCard).join('')}</div>
+
+    <div class="section-head"><div><h2>Continue Learning</h2><p class="muted small">Pick up where you left off</p></div>
+      <a class="link-btn" href="${link('courses')}">View all courses</a></div>
+    <div class="grid g-cards">${cont.map(continueCard).join('')}</div>
+
+    <div class="section-head"><div><h2>Learning Roadmap</h2><p class="muted small">Click a stage to cycle its status</p></div>${legend}</div>
+    <div class="roadmap">${ROADMAP.map(roadmapNode).join('')}</div>
+
+    <div class="grid g-2col">${plan}${activity}</div>
+
+    <div class="section-head"><div><h2>Upcoming Revision</h2><p class="muted small">Review topics before they fade</p></div>
+      <a class="link-btn" href="${link('revision')}">Open Revision Center</a></div>
+    <section class="card rev-list">${revs.map(r => revRow(r)).join('')}</section>`;
+  return { title: 'Dashboard', crumbs: [], html };
+}
+
+function courseBrowserHTML() {
+  const q = courseQuery.trim().toLowerCase();
+  const courses = COURSES.filter(c => !q || `${c.title} ${c.category} ${c.description}`.toLowerCase().includes(q));
+  const lessons = q ? LESSONS.filter(l => `${l.title} ${l.module} ${l.concept}`.toLowerCase().includes(q)) : [];
+  let out = courses.length
+    ? `<div class="grid g-cards">${courses.map(courseCard).join('')}</div>`
+    : emptyState('No courses match', `Nothing matches "${esc(courseQuery)}". Try a broader term.`);
+  if (q && lessons.length) {
+    out += `<div class="section-head"><div><h2>Matching lessons</h2><p class="muted small">${lessons.length} found</p></div></div>
+      <section class="card" style="padding:8px 0"><ul class="lesson-list">${lessons.slice(0, 12).map(l => lessonRow(l, true)).join('')}</ul></section>`;
+  }
+  return out;
+}
+function vCourses() {
+  return {
+    title: 'All Courses',
+    crumbs: [{ label: 'My Learning' }, { label: 'All Courses' }],
+    html: pageHead('All Courses', `Browse ${COURSES.length} courses and ${LESSONS.length} lessons`) +
+      `<div class="toolbar"><label class="search-box"><span class="ico" data-icon="search"></span>
+        <input id="course-filter" type="search" placeholder="Filter courses and lessons" value="${esc(courseQuery)}" autocomplete="off" aria-label="Filter courses and lessons"></label></div>
+      <div id="course-browser">${courseBrowserHTML()}</div>`
+  };
+}
+function vInProgress() {
+  const list = COURSES.filter(c => { const p = courseProgress(c); return p > 0 && p < 100; });
+  return {
+    title: 'In Progress',
+    crumbs: [{ label: 'My Learning' }, { label: 'In Progress' }],
+    html: pageHead('In Progress', `${list.length} course${list.length === 1 ? '' : 's'} underway`) +
+      (list.length ? `<div class="grid g-cards">${list.map(continueCard).join('')}</div>`
+        : emptyState('Nothing in progress', 'Start a course and it will appear here.', `<a class="btn btn-primary" href="${link('courses')}">Browse courses</a>`))
+  };
+}
+function vCompleted() {
+  const list = COURSES.filter(c => courseProgress(c) === 100);
+  return {
+    title: 'Completed',
+    crumbs: [{ label: 'My Learning' }, { label: 'Completed' }],
+    html: pageHead('Completed', `${list.length} course${list.length === 1 ? '' : 's'} finished`) +
+      (list.length ? `<div class="grid g-cards">${list.map(courseCard).join('')}</div>`
+        : emptyState('No completed courses yet', 'Finish every lesson in a course to see it here.', `<a class="btn btn-primary" href="${link('courses')}">Continue learning</a>`))
+  };
+}
+
+/* =========================================================
+   JS 8. VIEWS: COURSE, LESSON, TRACKS, PATHS, AI
+   ========================================================= */
+function vNotFound() {
+  return {
+    title: 'Page not found',
+    crumbs: [{ label: 'Home' }],
+    html: emptyState('We could not find that page', 'The course or lesson may have moved.', `<a class="btn btn-primary" href="${link('courses')}">Browse courses</a>`)
+  };
+}
+
+function vCourse(r) {
+  const c = courseById(r.courseId);
+  if (!c) return vNotFound();
+  markAccessed(c);
+  const done = courseDoneCount(c), p = courseProgress(c), nl = nextLesson(c);
+  const modules = groupModules(c);
+  const html = `
+    <section class="card course-hero">
+      <div class="course-hero-main">
+        <span class="course-icon big ${c.gradient}">${icon(c.icon)}</span>
+        <div>
+          <div class="pill-row"><span class="pill">${esc(c.category)}</span><span class="pill muted">${esc(c.level)}</span><span class="pill muted">${c.hours} hours</span></div>
+          <h2>${esc(c.title)}</h2>
+          <p class="muted">${esc(c.description)}</p>
+        </div>
+      </div>
+      <div class="course-hero-foot">
+        <div class="progress-block">
+          <div class="between small"><span class="muted">${done} of ${c.lessons.length} lessons complete</span><strong>${p}%</strong></div>
+          <div class="progress lg" style="margin-top:8px"><span style="width:${p}%"></span></div>
+        </div>
+        <a class="btn btn-primary" href="${link('courses/' + c.id + '/lessons/' + nl.id)}">${p === 100 ? 'Review Lessons' : 'Continue Learning'}</a>
+      </div>
+      <div class="structure"><span class="muted small">Every lesson includes</span>
+        <div class="chip-row">${STRUCTURE.map(s => `<span class="chip">${s}</span>`).join('')}</div></div>
+    </section>
+    <div class="module-stack">
+      ${modules.map(([name, ls], mi) => `<section class="card module">
+        <header class="module-head"><span class="module-num">${mi + 1}</span>
+          <div><h3>${esc(name)}</h3><p class="muted small">${ls.length} lessons · ${ls.filter(l => isDone(l.id)).length} complete</p></div></header>
+        <ul class="lesson-list">${ls.map(l => lessonRow(l)).join('')}</ul>
+      </section>`).join('')}
+    </div>`;
+  return {
+    title: c.title,
+    crumbs: [{ label: 'My Learning' }, { label: 'All Courses', href: link('courses') }, { label: c.title }],
+    html
+  };
+}
+
+function vLesson(r) {
+  const c = courseById(r.courseId), l = lessonById(r.lessonId);
+  if (!c || !l) return vNotFound();
+  markAccessed(c);
+  const idx = c.lessons.indexOf(l);
+  const prev = c.lessons[idx - 1], next = c.lessons[idx + 1];
+  const done = isDone(l.id), solved = S.solved.includes(l.id);
+  const sections = [
+    { ic: 'target', title: 'Concept', body: `<p>${esc(l.concept)}</p>` },
+    { ic: 'book', title: 'Explanation', body: `<p>${esc(l.explanation)}</p>` },
+    { ic: 'tool', title: 'Practical Example', body: `<p>${esc(l.example)}</p>` },
+    { ic: 'code', title: 'Code Example', body: `<pre class="code"><code>${esc(l.code)}</code></pre>` },
+    ...(l.tryCode ? [{ ic: 'code', title: 'Try It Yourself', body: `<p class="muted small">Copy this into a file or the browser console and run it.</p><pre class="code"><code>${esc(l.tryCode)}</code></pre>` }] : []),
+    { ic: 'edit', title: 'Exercise', body: `<p>${esc(l.exercise)}</p>
+        <button class="btn ${solved ? 'btn-ghost' : 'btn-primary'} btn-sm" data-action="toggle-solved" data-id="${l.id}">${solved ? 'Solved (undo)' : 'Mark exercise solved'}</button>` },
+    { ic: 'zap', title: 'Challenge', body: `<p>${esc(l.challenge)}</p>` },
+    { ic: 'help', title: 'Quiz', body: quizHTML(l) }
+  ];
+  const html = `
+    <div class="lesson-layout">
+      <div>
+        <section class="card lesson-head">
+          <div>
+            <div class="pill-row"><span class="pill">${esc(c.title)}</span><span class="pill muted">${esc(l.module)}</span><span class="pill muted">${l.minutes} min</span></div>
+            <h2>${esc(l.title)}</h2>
+          </div>
+          <button class="btn ${done ? 'btn-ghost' : 'btn-primary'}" data-action="toggle-lesson" data-id="${l.id}">${done ? 'Completed (undo)' : 'Mark as complete'}</button>
+        </section>
+        <div class="lesson-stack">
+          ${sections.map(s => `<article class="card lesson-section">
+            <div class="ls-head"><span class="ls-icon">${icon(s.ic)}</span><h3>${s.title}</h3></div>${s.body}
+          </article>`).join('')}
+        </div>
+        <nav class="lesson-nav">
+          ${prev ? `<a class="btn btn-ghost" href="${link('courses/' + c.id + '/lessons/' + prev.id)}">← ${esc(prev.title)}</a>` : `<a class="btn btn-ghost" href="${link('courses/' + c.id)}">← Course overview</a>`}
+          ${next ? `<a class="btn btn-primary" href="${link('courses/' + c.id + '/lessons/' + next.id)}">${esc(next.title)} →</a>` : `<a class="btn btn-primary" href="${link('courses/' + c.id)}">Finish course</a>`}
+        </nav>
+      </div>
+      <aside class="card lesson-side">
+        <h3 style="margin-bottom:10px">Course outline</h3>
+        <ul class="outline">${c.lessons.map(x => `<li><a class="${x.id === l.id ? 'current' : ''}" href="${link('courses/' + c.id + '/lessons/' + x.id)}">
+          <span class="check ${isDone(x.id) ? 'on' : ''}">${isDone(x.id) ? icon('check') : ''}</span>${esc(x.title)}</a></li>`).join('')}</ul>
+      </aside>
+    </div>`;
+  return {
+    title: l.title,
+    crumbs: [{ label: 'My Learning' }, { label: 'All Courses', href: link('courses') }, { label: c.title, href: link('courses/' + c.id) }, { label: l.title }],
+    html
+  };
+}
+
+function vTrack(r) {
+  const title = `${r.track || 'All'} Development`;
+  const list = COURSES.filter(c => c.tracks.includes(r.track));
+  return {
+    title,
+    crumbs: [{ label: 'Development' }, { label: title }],
+    html: pageHead(esc(title), `${list.length} course${list.length === 1 ? '' : 's'} in this track`) +
+      (list.length ? `<div class="grid g-cards">${list.map(courseCard).join('')}</div>`
+        : emptyState('No courses in this track yet', 'Check back soon, or browse all courses.', `<a class="btn btn-primary" href="${link('courses')}">All courses</a>`))
+  };
+}
+
+function vPaths() {
+  const cards = PATHS.map(p => {
+    const cs = p.courses.map(id => courseById(id));
+    const pct = Math.round(cs.reduce((s, c) => s + courseProgress(c), 0) / cs.length);
+    const next = cs.find(c => courseProgress(c) < 100) || cs[0];
+    return `<article class="card path-card">
+      <div class="path-head"><span class="course-icon grad-2">${icon(p.icon)}</span><div><h3>${esc(p.title)}</h3><p class="muted small">${esc(p.desc)}</p></div></div>
+      <div class="progress-row"><div class="progress"><span style="width:${pct}%"></span></div><strong>${pct}%</strong></div>
+      <ol class="path-steps">${cs.map((c, i) => {
+        const cp = courseProgress(c);
+        return `<li class="${cp === 100 ? 'done' : ''}"><span class="step-n">${cp === 100 ? icon('check') : i + 1}</span>
+          <a href="${link('courses/' + c.id)}">${esc(c.title)}</a><span class="muted small">${cp}%</span></li>`;
+      }).join('')}</ol>
+      <a class="btn ${pct === 100 ? 'btn-ghost' : 'btn-primary'} btn-sm" href="${link('courses/' + next.id)}">${pct === 100 ? 'Review path' : 'Continue path'}</a>
+    </article>`;
+  }).join('');
+  return {
+    title: 'Learning Paths',
+    crumbs: [{ label: 'Learning Paths' }],
+    html: pageHead('Learning Paths', 'Follow a curated sequence of courses') + `<div class="grid g-paths">${cards}</div>`
+  };
+}
+
+function vAI(r) {
+  const t = AI_TOPICS[r.topic];
+  const tabs = Object.entries(AI_TOPICS).map(([k, v]) =>
+    `<a class="seg-btn ${k === r.topic ? 'active' : ''}" href="${link('ai/' + k)}">${esc(v.label)}</a>`).join('');
+  const course = t.course ? courseById(t.course) : null;
+  const aiCourses = COURSES.filter(c => c.tracks.includes('AI Engineering'));
+  const html = `
+    ${pageHead('AI Learning', 'Models, prompts, retrieval and agents, one topic at a time')}
+    <div class="seg tabs">${tabs}</div>
+    <section class="card focus-card" style="margin:22px 0 4px">
+      <div class="focus-main"><span class="course-icon big grad-1">${icon('cpu')}</span>
+        <div><span class="eyebrow">Focus topic</span><h2>${esc(t.label)}</h2><p class="muted">${esc(t.desc)}</p></div></div>
+      ${course
+        ? `<a class="btn btn-primary" href="${link('courses/' + course.id)}">Open course</a>`
+        : `<a class="btn btn-ghost" href="${link('dashboard')}">See it on your roadmap</a>`}
+    </section>
+    <div class="section-head"><div><h2>AI Engineering courses</h2><p class="muted small">Hands-on lessons with code examples and quizzes</p></div></div>
+    <div class="grid g-cards">${aiCourses.map(courseCard).join('')}</div>`;
+  return { title: 'AI Learning', crumbs: [{ label: 'AI Engineering' }, { label: t.label }], html };
+}
+
+/* =========================================================
+   JS 9. VIEWS: PRACTICE, PROJECTS, REVISION, ASSESSMENTS, NOTES, SETTINGS
+   ========================================================= */
+function vPractice() {
+  const solvedCount = S.solved.length;
+  const filters = [['all', 'All'], ['todo', 'To do'], ['solved', 'Solved']];
+  const list = LESSONS.filter(l => {
+    if (practiceFilter === 'all') return true;
+    const solved = S.solved.includes(l.id);
+    return practiceFilter === 'solved' ? solved : !solved;
+  });
+  const cards = list.map(l => {
+    const solved = S.solved.includes(l.id), c = courseById(l.courseId);
+    return `<article class="card exercise-card ${solved ? 'solved' : ''}">
+      <div class="between"><span class="pill ${solved ? 'success' : 'muted'}">${solved ? 'Solved' : 'Open'}</span><span class="muted small">${esc(c.title)}</span></div>
+      <h3>${esc(l.title)}</h3>
+      <p>${esc(l.exercise)}</p>
+      <div class="bonus"><strong>Bonus:</strong> ${esc(l.challenge)}</div>
+      <div class="between">
+        <a class="link-btn" href="${link('courses/' + l.courseId + '/lessons/' + l.id)}">Open lesson</a>
+        <button class="btn ${solved ? 'btn-ghost' : 'btn-primary'} btn-sm" data-action="toggle-solved" data-id="${l.id}">${solved ? 'Mark unsolved' : 'Mark solved'}</button>
+      </div>
+    </article>`;
+  }).join('');
+  return {
+    title: 'Coding Practice',
+    crumbs: [{ label: 'Development' }, { label: 'Coding Practice' }],
+    html: pageHead('Coding Practice', `${solvedCount} of ${LESSONS.length} exercises solved`,
+      `<div class="seg">${filters.map(([v, l]) => `<button class="seg-btn ${practiceFilter === v ? 'active' : ''}" data-action="practice-filter" data-filter="${v}">${l}</button>`).join('')}</div>`) +
+      (list.length ? `<div class="grid g-cards">${cards}</div>` : emptyState('Nothing here yet', 'Switch the filter to see other exercises.'))
+  };
+}
+
+function vProjects() {
+  const cards = PROJECTS.map(p => {
+    const done = S.projects.includes(p.id);
+    return `<article class="card project-card ${done ? 'done' : ''}">
+      <div class="between"><span class="pill ${done ? 'success' : 'muted'}">${done ? 'Completed' : 'Planned'}</span><span class="pill muted">${esc(p.level)}</span></div>
+      <h3>${esc(p.title)}</h3>
+      <p class="muted">${esc(p.desc)}</p>
+      <div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>
+      <button class="btn ${done ? 'btn-ghost' : 'btn-primary'} btn-sm" data-action="toggle-project" data-id="${p.id}">${done ? 'Reopen project' : 'Mark as done'}</button>
+    </article>`;
+  }).join('');
+  return {
+    title: 'Projects',
+    crumbs: [{ label: 'Other' }, { label: 'Projects' }],
+    html: pageHead('Projects', 'Build real systems to lock in what you learned') + `<div class="grid g-cards">${cards}</div>`
+  };
+}
+
+function vRevision() {
+  const list = sortedRevisions();
+  const due = list.filter(r => dayDiff(r.next) <= 0).length;
+  return {
+    title: 'Revision Center',
+    crumbs: [{ label: 'Other' }, { label: 'Revision Center' }],
+    html: pageHead('Revision Center', `${due} topic${due === 1 ? '' : 's'} due now · ${list.length} in your queue`) +
+      `<section class="card add-rev"><h3>Add a topic to revise</h3>
+        <div class="add-row">
+          <input id="rev-topic" maxlength="60" placeholder="e.g. Promise chaining" aria-label="Topic name">
+          <select id="rev-priority" class="select-sm" aria-label="Priority"><option>High</option><option selected>Medium</option><option>Low</option></select>
+          <button class="btn btn-primary btn-sm" data-action="add-revision">${icon('plus')} Add topic</button>
+        </div></section>` +
+      (list.length ? `<section class="card rev-list">${list.map(r => revRow(r, true)).join('')}</section>`
+        : emptyState('Queue is empty', 'Add a topic above to start a revision schedule.'))
+  };
+}
+
+function vAssessments() {
+  const answered = Object.keys(S.quizAnswers).length;
+  const correct = LESSONS.filter(l => S.quizAnswers[l.id] === l.quiz.answer).length;
+  const accuracy = answered ? Math.round(correct / answered * 100) : 0;
+  const stats = [
+    { label: 'Answered', value: `${answered} / ${LESSONS.length}`, icon: 'clipboard', tone: 'primary', hint: 'Quiz questions attempted' },
+    { label: 'Correct', value: correct, icon: 'check', tone: 'success', hint: 'Answered correctly' },
+    { label: 'Accuracy', value: `${accuracy}%`, icon: 'target', tone: 'accent', hint: 'Correct out of answered' }
+  ];
+  const groups = COURSES.map(c => `<div class="assess-course">
+      <h3 style="margin-bottom:12px">${esc(c.title)}</h3>
+      <div class="assess-list">${c.lessons.map(l => `<article class="card assess-card">
+        <div class="between"><span class="muted small">${esc(l.title)}</span><span class="pill muted">${esc(l.module)}</span></div>
+        ${quizHTML(l)}</article>`).join('')}</div></div>`).join('');
+  return {
+    title: 'Assessments',
+    crumbs: [{ label: 'Other' }, { label: 'Assessments' }],
+    html: pageHead('Assessments', 'Check your understanding with one quiz per lesson') +
+      `<div class="grid g-3">${stats.map(statCard).join('')}</div>` + groups
+  };
+}
+
+function noteEditorHTML(draft) {
+  const n = draft.id ? S.notes.find(x => x.id === draft.id) : null;
+  return `<section class="card note-editor"><h3>${n ? 'Edit note' : 'New note'}</h3>
+    <div class="form-grid">
+      <label class="field"><span>Title</span><input id="note-title" maxlength="80" value="${esc(n ? n.title : '')}" placeholder="e.g. Closures cheat sheet"></label>
+      <label class="field"><span>Course</span><select id="note-course"><option value="">General</option>
+        ${COURSES.map(c => `<option value="${c.id}" ${n && n.courseId === c.id ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}</select></label>
+    </div>
+    <label class="field"><span>Note</span><textarea id="note-body" rows="5" placeholder="Write what you learned">${esc(n ? n.body : '')}</textarea></label>
+    <div class="form-actions">
+      <button class="btn btn-ghost btn-sm" data-action="cancel-note">Cancel</button>
+      <button class="btn btn-primary btn-sm" data-action="save-note" data-id="${n ? n.id : ''}">Save note</button>
+    </div></section>`;
+}
+function noteCard(n) {
+  const c = n.courseId ? courseById(n.courseId) : null;
+  return `<article class="card note-card">
+    <div class="between"><span class="pill ${c ? '' : 'muted'}">${c ? esc(c.title) : 'General'}</span></div>
+    <h3>${esc(n.title)}</h3>
+    <p class="note-body">${n.body ? esc(n.body) : '<em>No content yet</em>'}</p>
+    <div class="note-foot"><span class="muted small">Updated ${relTime(Date.parse(n.updated))}</span>
+      <div class="note-actions">
+        <button class="icon-btn" data-action="edit-note" data-id="${n.id}" aria-label="Edit note" data-icon="edit"></button>
+        <button class="icon-btn" data-action="delete-note" data-id="${n.id}" aria-label="Delete note" data-icon="trash"></button>
+      </div></div>
+  </article>`;
+}
+function vNotes() {
+  const list = [...S.notes].sort((a, b) => (b.updated || '').localeCompare(a.updated || ''));
+  const count = S.notes.length;
+  const action = noteDraft ? '' : `<button class="btn btn-primary" data-action="new-note">${icon('plus')} New note</button>`;
+  return {
+    title: 'Notes',
+    crumbs: [{ label: 'Other' }, { label: 'Notes' }],
+    html: pageHead('Notes', `${count} note${count === 1 ? '' : 's'} saved in this browser`, action) +
+      (noteDraft ? noteEditorHTML(noteDraft) : '') +
+      (list.length ? `<div class="grid g-cards">${list.map(noteCard).join('')}</div>`
+        : emptyState('No notes yet', 'Capture a concept in your own words. Notes are saved in this browser.'))
+  };
+}
+
+function settingRow(key, label, desc) {
+  const on = !!S.prefs[key];
+  return `<div class="setting-row"><div><strong>${label}</strong><p class="muted">${desc}</p></div>
+    <button class="switch ${on ? 'on' : ''}" data-action="toggle-pref" data-pref="${key}" role="switch" aria-checked="${on}" aria-label="${label}"><span></span></button></div>`;
+}
+function vSettings() {
+  return {
+    title: 'Settings',
+    crumbs: [{ label: 'Other' }, { label: 'Settings' }],
+    html: pageHead('Settings', 'Manage your profile, appearance and learning data') + `
+    <div class="settings-grid">
+      <section class="card"><h3>Profile</h3><p class="muted small">This name appears in the header and on your dashboard.</p>
+        <label class="field"><span>Display name</span><input id="set-name" maxlength="40" value="${esc(S.profile.name)}"></label>
+        <div><button class="btn btn-primary btn-sm" data-action="save-name">Save profile</button></div>
+      </section>
+      <section class="card"><h3>Appearance</h3><p class="muted small">Light is the default. Your choice is saved in this browser.</p>
+        <div class="seg">${[['light', 'Light'], ['dark', 'Dark']].map(([v, l]) =>
+          `<button class="seg-btn ${S.theme === v ? 'active' : ''}" data-action="set-theme" data-theme="${v}">${l}</button>`).join('')}</div>
+      </section>
+      <section class="card"><h3>Notifications</h3>
+        ${settingRow('reminders', 'Daily reminders', 'Get a nudge to keep your streak alive.')}
+        ${settingRow('revisionAlerts', 'Revision alerts', 'Be notified when topics are due for review.')}
+      </section>
+      <section class="card danger-zone"><h3>Learning data</h3>
+        <p class="muted small">Clears course progress, completed tasks, quiz answers, exercises, projects and the roadmap. Notes and your profile are kept.</p>
+        <div><button class="btn btn-danger btn-sm" data-action="reset-progress">${resetArmed ? 'Click again to confirm' : 'Reset progress'}</button></div>
+      </section>
+      <section class="card"><h3>Account</h3><p class="muted small">Signed in as ${esc(S.profile.name)}.</p>
+        <div><button class="btn btn-ghost btn-sm" data-action="sign-out">Sign out</button></div>
+      </section>
+    </div>`
+  };
+}
+
+/* =========================================================
+   JS 10. RENDERING
+   ========================================================= */
+// Navigation that works inside sandboxed frames: the route is kept in memory,
+// and the URL is updated only when the browser allows it.
+function go(href) {
+  routeHash = href;
+  try { history.pushState(null, '', href); } catch (e) { /* sandboxed frame: keep the in-memory route */ }
+  document.body.classList.remove('mobile-open');
+  render();
+}
+
+const VIEWS = {
+  dashboard: vDashboard, courses: vCourses, course: vCourse, lesson: vLesson,
+  'in-progress': vInProgress, completed: vCompleted, paths: vPaths, track: vTrack,
+  practice: vPractice, ai: vAI, projects: vProjects, revision: vRevision,
+  assessments: vAssessments, notes: vNotes, settings: vSettings
+};
+
+function render() {
+  closeDropdowns();
+  const r = parseRoute();
+  currentNav = r.nav;
+  if (r.view !== 'settings') resetArmed = false;
+  const out = (VIEWS[r.view] || vDashboard)(r);
+  const view = document.getElementById('view');
+  view.innerHTML = out.html;
+  hydrateIcons(view);
+  document.getElementById('page-title').textContent = out.title;
+  document.getElementById('breadcrumb').innerHTML = crumbsHTML(out.crumbs);
+  document.title = `${out.title} · AI Engineering Academy`;
+  renderSidebar();
+  renderNotifPanel();
+}
+
+/* =========================================================
+   JS 11. STATE MUTATIONS (actions)
+   ========================================================= */
+function toggleLesson(id) {
+  const l = lessonById(id);
+  if (!l) return;
+  if (isDone(id)) {
+    S.completed = S.completed.filter(x => x !== id);
+  } else {
+    S.completed.push(id);
+    logActivity('lesson', `Completed "${l.title}"`);
+    showToast('Lesson marked complete');
+  }
+  store.set('completed', S.completed);
+  render();
+}
+function toggleSolved(id) {
+  const l = lessonById(id);
+  if (!l) return;
+  if (S.solved.includes(id)) {
+    S.solved = S.solved.filter(x => x !== id);
+  } else {
+    S.solved.push(id);
+    logActivity('exercise', `Solved exercise: ${l.title}`);
+    showToast('Exercise solved');
+  }
+  store.set('solved', S.solved);
+  render();
+}
+function toggleTask(id) {
+  S.tasks = S.tasks.includes(id) ? S.tasks.filter(x => x !== id) : [...S.tasks, id];
+  store.set('tasks', S.tasks);
+  render();
+}
+function cycleRoadmap(i) {
+  const order = ['not', 'progress', 'done'];
+  const cur = S.roadmap[i] || 'not';
+  S.roadmap[i] = order[(order.indexOf(cur) + 1) % order.length];
+  store.set('roadmap', S.roadmap);
+  render();
+}
+function markRevised(id) {
+  const rv = S.revisions.find(x => x.id === id);
+  if (!rv) return;
+  const gap = { High: 2, Medium: 4, Low: 7 }[rv.priority] || 4;
+  rv.next = addDays(gap);
+  rv.lastRevised = isoDate();
+  store.set('revisions', S.revisions);
+  logActivity('lesson', `Revised "${rv.topic}"`);
+  showToast(`Next review in ${gap} days`);
+  render();
+}
+function addRevision() {
+  const topic = document.getElementById('rev-topic').value.trim();
+  const priority = document.getElementById('rev-priority').value;
+  if (!topic) { showToast('Enter a topic name first'); return; }
+  S.revisions.push({ id: 'r' + Date.now(), topic: topic.slice(0, 60), source: 'Custom topic', original: isoDate(), next: isoDate(), priority });
+  store.set('revisions', S.revisions);
+  showToast('Topic added to your revision queue');
+  render();
+}
+function answerQuiz(id, opt) {
+  if (S.quizAnswers[id] !== undefined) return;
+  S.quizAnswers[id] = opt;
+  store.set('quizAnswers', S.quizAnswers);
+  render();
+}
+function toggleProject(id) {
+  S.projects = S.projects.includes(id) ? S.projects.filter(x => x !== id) : [...S.projects, id];
+  store.set('projects', S.projects);
+  render();
+}
+function saveNote(id) {
+  const title = document.getElementById('note-title').value.trim();
+  const body = document.getElementById('note-body').value.trim();
+  const courseId = document.getElementById('note-course').value;
+  if (!title) { showToast('Give your note a title'); return; }
+  const updated = new Date().toISOString();
+  if (id) {
+    const n = S.notes.find(x => x.id === id);
+    if (n) Object.assign(n, { title, body, courseId, updated });
+  } else {
+    S.notes.push({ id: 'n' + Date.now(), title, body, courseId, updated });
+  }
+  store.set('notes', S.notes);
+  noteDraft = null;
+  showToast('Note saved');
+  render();
+}
+function saveName() {
+  const v = document.getElementById('set-name').value.trim();
+  if (!v) { showToast('Name cannot be empty'); return; }
+  S.profile.name = v.slice(0, 40);
+  store.set('profile', S.profile);
+  renderHeaderBits();
+  showToast('Profile saved');
+  render();
+}
+function resetProgress() {
+  if (!resetArmed) {
+    resetArmed = true;
+    render();
+    setTimeout(() => {
+      resetArmed = false;
+      if (parseRoute().view === 'settings') render();
+    }, 4000);
+    return;
+  }
+  resetArmed = false;
+  S.completed = []; S.solved = []; S.tasks = []; S.projects = []; S.quizAnswers = {};
+  S.roadmap = ROADMAP.map(() => 'not');
+  ['completed', 'solved', 'tasks', 'projects', 'quizAnswers', 'roadmap'].forEach(k => store.set(k, S[k]));
+  showToast('Learning progress reset');
+  render();
+}
+function updateStreak() {
+  const today = isoDate();
+  if (S.streak.last === today) return;
+  const wasYesterday = S.streak.last === addDays(-1);
+  if (S.streak.last) S.streak.count = wasYesterday ? S.streak.count + 1 : 1;
+  S.streak.last = today;
+  store.set('streak', S.streak);
+}
+
+/* =========================================================
+   JS 12. EVENT DELEGATION
+   ========================================================= */
+document.addEventListener('click', e => {
+  if (!e.target.closest('.dd-wrap')) closeDropdowns();
+  const navLink = e.target.closest('a[href^="#/"]');
+  if (navLink) { e.preventDefault(); go(navLink.getAttribute('href')); return; }
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const d = el.dataset;
+  switch (d.action) {
+    case 'toggle-sidebar': toggleSidebar(); break;
+    case 'close-sidebar': document.body.classList.remove('mobile-open'); break;
+    case 'toggle-submenu':
+      S.navOpen[d.key] = !S.navOpen[d.key];
+      store.set('navOpen', S.navOpen);
+      render();
+      break;
+    case 'toggle-theme': setTheme(S.theme === 'dark' ? 'light' : 'dark'); render(); break;
+    case 'set-theme': setTheme(d.theme); render(); break;
+    case 'toggle-notifs': toggleDropdown('notif-menu'); break;
+    case 'toggle-user': toggleDropdown('user-menu'); break;
+    case 'mark-read':
+      S.notifsRead = true;
+      store.set('notifsRead', true);
+      renderNotifPanel();
+      break;
+    case 'sign-out': showToast('Demo mode: sign-out is disabled in this build'); break;
+    case 'toggle-lesson': toggleLesson(d.id); break;
+    case 'toggle-solved': toggleSolved(d.id); break;
+    case 'toggle-task': toggleTask(d.id); break;
+    case 'cycle-roadmap': cycleRoadmap(Number(d.index)); break;
+    case 'revise': markRevised(d.id); break;
+    case 'delete-revision':
+      S.revisions = S.revisions.filter(r => r.id !== d.id);
+      store.set('revisions', S.revisions);
+      render();
+      break;
+    case 'add-revision': addRevision(); break;
+    case 'quiz': answerQuiz(d.id, Number(d.opt)); break;
+    case 'quiz-reset':
+      delete S.quizAnswers[d.id];
+      store.set('quizAnswers', S.quizAnswers);
+      render();
+      break;
+    case 'toggle-project': toggleProject(d.id); break;
+    case 'practice-filter': practiceFilter = d.filter; render(); break;
+    case 'new-note':
+      noteDraft = { id: null };
+      render();
+      document.getElementById('note-title').focus();
+      break;
+    case 'edit-note':
+      noteDraft = { id: d.id };
+      render();
+      document.getElementById('note-title').focus();
+      break;
+    case 'cancel-note': noteDraft = null; render(); break;
+    case 'save-note': saveNote(d.id); break;
+    case 'delete-note':
+      S.notes = S.notes.filter(n => n.id !== d.id);
+      if (noteDraft && noteDraft.id === d.id) noteDraft = null;
+      store.set('notes', S.notes);
+      render();
+      break;
+    case 'save-name': saveName(); break;
+    case 'toggle-pref':
+      S.prefs[d.pref] = !S.prefs[d.pref];
+      store.set('prefs', S.prefs);
+      render();
+      break;
+    case 'reset-progress': resetProgress(); break;
+    default: break;
+  }
+  // Clicking a navigation link closes the mobile sidebar (hashchange also does this).
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'global-search') {
+    courseQuery = e.target.value;
+    renderSearchResults();
+  } else if (e.target.id === 'course-filter') {
+    courseQuery = e.target.value;
+    document.getElementById('course-browser').innerHTML = courseBrowserHTML();
+  }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.revisionPriority) {
+    const rv = S.revisions.find(r => r.id === e.target.dataset.revisionPriority);
+    if (rv) {
+      rv.priority = e.target.value;
+      store.set('revisions', S.revisions);
+    }
+  }
+});
+
+document.getElementById('global-search').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const first = document.querySelector('#search-results a.dd-item');
+  go(first ? first.getAttribute('href') : link('courses'));
+  document.getElementById('global-search').value = '';
+  closeDropdowns();
+});
+
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (e.key === 'Escape') {
+    closeDropdowns();
+    document.body.classList.remove('mobile-open');
+  }
+  if (e.key === '/' && !typing) {
+    e.preventDefault();
+    document.getElementById('global-search').focus();
+  }
+});
+
+function onRouteChange() {
+  routeHash = location.hash || '#/dashboard';
+  document.body.classList.remove('mobile-open');
+  render();
+}
+window.addEventListener('hashchange', onRouteChange);
+window.addEventListener('popstate', onRouteChange);
+mobileMQ.addEventListener('change', applyLayout);
+window.addEventListener('resize', applyLayout);
+
+/* =========================================================
+   JS 13. INITIALIZATION
+   ========================================================= */
+function init() {
+  hydrateIcons(document.querySelector('.topbar'));
+  applyTheme();
+  updateStreak();
+  applyLayout();
+  routeHash = location.hash || '#/dashboard';
+  render();
+}
+init();
+</script>
+
+
+</body>
+</html>
